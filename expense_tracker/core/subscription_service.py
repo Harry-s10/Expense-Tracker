@@ -2,7 +2,7 @@ from dateutil.relativedelta import relativedelta
 from sqlmodel import func, select
 from sqlmodel.orm.session import Session
 
-from expense_tracker.core import TransactionService
+from expense_tracker.core.transaction_service import TransactionService
 from expense_tracker.models import Subscription, Transaction
 from expense_tracker.util import current_datetime
 

@@ -13,7 +13,9 @@ class AccountType(str, Enum):
 
 
 class Account(rx.Model, table=True):
-    __table_args__ = {Index("idx_only_one_primary_account", "is_primary", unique=True, sqlite_where=text("is_primary"))}
+    __table_args__ = (
+        Index("idx_only_one_primary_account", "is_primary", unique=True, sqlite_where=text("is_primary")),
+    )
     name: Annotated[str, Field(..., min_length=3, index=True, description="Name of the account")]
     type: Annotated[str | None, Field(AccountType.BANK, description="Account type")]
     description: Annotated[str | None, Field(None, description="Account description")]
