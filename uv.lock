@@ -82,12 +82,14 @@ name = "expense-tracker"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "pydantic" },
     { name = "python-dateutil" },
     { name = "reflex" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "pydantic", specifier = ">=2.12.5" },
     { name = "python-dateutil", specifier = ">=2.9.0.post0" },
     { name = "reflex", specifier = ">=0.8.21" },
 ]

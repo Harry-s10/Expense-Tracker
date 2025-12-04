@@ -1,7 +1,16 @@
 import reflex as rx
+from pydantic import BaseModel
 
 from expense_tracker.core import AccountService, SubscriptionService, TransactionService
 from expense_tracker.models import Account, Subscription, Transaction
+
+
+class MenuItem(BaseModel):
+    """A sidebar menu item."""
+
+    name: str
+    icon: str
+    path: str
 
 
 class AccountState(rx.State):
@@ -9,15 +18,21 @@ class AccountState(rx.State):
     The Global Application State.
     """
 
-    sidebar_items = [
-        {"name": "Dashboard", "icon": "layout-dashboard", "url": "/"},
-        {"name": "Transactions", "icon": "arrow-right-left", "url": "/transactions"},
-        {"name": "Subscriptions", "icon": "calendar-clock", "url": "/subscriptions"},
-        {"name": "Budgets", "icon": "piggy-bank", "url": "/budgets"},
-        {"name": "Accounts", "icon": "landmark", "url": "/accounts"},
-        {"name": "Liabilities", "icon": "credit-card", "url": "/liabilities"},
-        {"name": "Categories", "icon": "tag", "url": "/categories"},
-        {"name": "Settings", "icon": "settings", "url": "/settings"},
+    dashboard_menu: list[MenuItem] = [
+        MenuItem(name="Overview", icon="layout-dashboard", path="/"),
+        MenuItem(name="Transactions", icon="arrow-right-left", path="/transactions"),
+        MenuItem(name="Accounts", icon="landmark", path="/accounts"),
+    ]
+
+    planning_menu: list[MenuItem] = [
+        MenuItem(name="Liabilities", icon="credit-card", path="/liabilities"),
+        MenuItem(name="Subscriptions", icon="calendar-clock", path="/subscriptions"),
+        MenuItem(name="Budget", icon="piggy-bank", path="/budgets"),
+        MenuItem(name="Categories", icon="tag", path="/categories"),
+    ]
+
+    system_menu: list[MenuItem] = [
+        MenuItem(name="Settings", icon="settings", path="#"),
     ]
     active_page: str = "Dashboard"
     user_name: str = "Harish Soren"

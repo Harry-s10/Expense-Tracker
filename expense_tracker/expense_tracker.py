@@ -10,7 +10,13 @@ def index() -> rx.Component:
     return ui.dashboard_page()
 
 
-app = rx.App(theme=rx.theme(appearance="light", has_background=False, radius="medium", accent_color="indigo"))
+app = rx.App(
+    theme=rx.theme(
+        has_background=True,
+        radius="large",
+        accent_color="teal",  # Matches your Tailwind color scheme
+    )
+)
 
 app.add_page(index, "/", "Dashboard")
 app.add_page(ui.transaction_page(), "/transactions", "Transactions")

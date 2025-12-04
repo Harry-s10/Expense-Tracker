@@ -1,73 +1,91 @@
 import reflex as rx
 
-from expense_tracker.state.account_state import AccountState
+from expense_tracker.state import AccountState
 
 
-def sidebar_item(item: dict[str, str]) -> rx.Component:
-    """Component for a single item in the sidebar."""
-    is_active = AccountState.active_page == item["name"]
-    return rx.el.a(
-        rx.el.div(
-            rx.icon(tag=item["icon"], class_name="w-5 h-5 mr-3"),
-            rx.el.span(item["name"]),
-            class_name=rx.cond(
-                is_active,
-                "flex items-center px-4 py-2.5 text-sm font-semibold text-gray-900 bg-gray-100 rounded-lg",
-                "flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg transition-colors duration-150 cursor-pointer",
+def sidebar_item(text: str, icon: str, url: str) -> rx.Component:
+    """
+    A single navigation link styled with Tailwind.
+    Uses 'group' to handle hover states for icon and text simultaneously.
+    """
+    return rx.link(
+        rx.flex(
+            rx.icon(
+                icon,
+                size=18,
+                class_name="text-slate-500 group-hover:text-teal-600 dark:text-slate-400 dark:group-hover:text-teal-400 transition-colors",
             ),
+            rx.text(
+                text,
+                class_name="text-sm font-medium text-slate-700 group-hover:text-teal-700 dark:text-slate-300 dark:group-hover:text-teal-300 transition-colors",
+            ),
+            class_name="group flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all duration-200 ease-in-out cursor-pointer",
         ),
-        on_click=lambda: AccountState.set_active_page(item["name"]),
-        href=item["url"],
+        href=url,
+        class_name="w-full no-underline",
+    )
+
+
+def sidebar_section_title(text: str) -> rx.Component:
+    """
+    Section headers (e.g. "PLANNING").
+    """
+    return rx.text(
+        text, class_name="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider px-3 mt-6 mb-2"
     )
 
 
 def sidebar() -> rx.Component:
-    """The sidebar component for navigation."""
-    return rx.el.div(
-        rx.el.div(
-            rx.el.h2("Account Management", class_name="text-md font-bold text-gray-900"),
-            class_name="p-4",
-        ),
-        rx.el.nav(
-            rx.el.div(
-                rx.foreach(AccountState.sidebar_items, sidebar_item),
-                class_name="space-y-1",
+    """
+    The main sidebar component.
+    """
+    return rx.flex(
+        # 1. Header: Finance Management
+        rx.flex(
+            rx.box(
+                rx.icon("wallet", size=20, class_name="text-white"),
+                class_name="flex items-center justify-center w-8 h-8 bg-teal-600 rounded-lg shadow-sm shrink-0",
             ),
-            class_name="flex-grow px-4 overflow-y-auto",
+            rx.text("Finance Management", class_name="text-lg font-bold text-slate-800 dark:text-white tracking-tight"),
+            class_name="flex items-center gap-3 px-4 py-6 shrink-0",
         ),
-        rx.el.div(
-            rx.el.div(
-                rx.el.a(
-                    rx.icon(
-                        tag="circle_plus",
-                        class_name="w-5 h-5 mr-3",
-                    ),
-                    rx.el.span("Help & Support"),
-                    href="#",
-                    class_name="flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg transition-colors duration-150",
+        # 2. Navigation Scroll Area
+        rx.flex(
+            rx.vstack(
+                sidebar_section_title("DASHBOARD"),
+                rx.foreach(AccountState.dashboard_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                sidebar_section_title("PLANNING"),
+                rx.foreach(AccountState.planning_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                sidebar_section_title("SYSTEM"),
+                rx.foreach(AccountState.system_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                class_name="w-full space-y-0.5",
+            ),
+            class_name="flex-1 overflow-y-auto px-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700",
+        ),
+        # 3. Footer: Theme Toggle & Profile
+        rx.flex(
+            # Theme Toggle Row
+            rx.flex(
+                rx.hstack(
+                    rx.icon("sun-moon", size=16, class_name="text-slate-500 dark:text-slate-400"),
+                    rx.text("Theme", class_name="text-sm font-medium text-slate-700 dark:text-slate-300"),
+                    class_name="flex items-center gap-3",
                 ),
-                class_name="mb-2 pt-4 border-t border-gray-200",
+                rx.color_mode.button(size="1"),
+                class_name="flex items-center justify-between px-3 py-2 mb-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors",
             ),
-            rx.el.div(
-                rx.el.button(
-                    rx.el.div(
-                        rx.el.div(
-                            AccountState.user_name[0],
-                            class_name="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center font-semibold text-sm mr-3",
-                        )
-                    ),
-                    rx.el.span(
-                        AccountState.user_name,
-                        class_name="text-sm font-medium text-gray-700",
-                    ),
-                    rx.icon(
-                        tag="chevron_down",
-                        class_name="w-4 h-4 ml-auto text-gray-500",
-                    ),
-                    class_name="flex items-center w-full px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors duration-150",
-                )
+            # User Profile
+            rx.flex(
+                rx.avatar(
+                    fallback="US", size="2", radius="full", class_name="border border-slate-200 dark:border-slate-700"
+                ),
+                rx.text("User Name", class_name="text-sm font-semibold text-slate-800 dark:text-white"),
+                class_name="flex items-center gap-3 pt-4 border-t border-slate-200 dark:border-slate-800",
             ),
-            class_name="px-4 pb-4",
+            direction="column",
+            class_name="p-4 bg-slate-50/50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-800 shrink-0",
         ),
-        class_name="flex flex-col w-full max-w-[250px] h-screen bg-white border-r border-gray-200 sticky left-0 top-0 max-lg:hidden",
+        # Sidebar Container Styling
+        direction="column",
+        class_name="w-72 h-screen bg-white dark:bg-slate-950 border-r border-slate-200 dark:border-slate-800 sticky top-0 left-0 hidden md:flex shadow-sm z-50",
     )

@@ -1,8 +1,10 @@
+.env
 *.db
 .web
 assets/external/
 *.py[cod]
 .states
+.idea
 # Python-generated files
 __pycache__/
 *.py[oc]

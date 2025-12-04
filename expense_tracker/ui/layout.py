@@ -5,18 +5,10 @@ from expense_tracker.ui.sidebar import sidebar
 
 def base_layout(child: rx.Component) -> rx.Component:
     """
-    New Layout Structure:
-    [        Navbar (Full Width)       ]
-    [ Sidebar (Fixed) ] [ Content Area ]
+    Layout: [Sidebar] [Main Content]
     """
-    return rx.el.div(
-        rx.el.div(
-            sidebar(),
-            rx.el.main(
-                child,
-                rx.toast.provider(),
-                class_name="p-8 flex flex-col w-full min-h-[100vh] overflow-y-auto",
-            ),
-            class_name="flex flex-row bg-gray-50 min-h-screen w-full",
-        )
+    return rx.flex(
+        sidebar(),
+        rx.box(child, class_name="flex-1 h-screen overflow-y-auto bg-slate-50 dark:bg-slate-900 p-8"),
+        class_name="flex w-full h-screen overflow-hidden bg-slate-50 dark:bg-slate-900",
     )
