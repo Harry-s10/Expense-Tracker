@@ -1,31 +1,22 @@
 import reflex as rx
 
-from expense_tracker.ui.navbar import navbar
 from expense_tracker.ui.sidebar import sidebar
 
 
 def base_layout(child: rx.Component) -> rx.Component:
     """
-    Wraps any page content with the Sidebar and Navbar.
+    New Layout Structure:
+    [        Navbar (Full Width)       ]
+    [ Sidebar (Fixed) ] [ Content Area ]
     """
-    return rx.hstack(
-        sidebar(),
-        rx.vstack(
-            navbar(),
-            rx.box(
+    return rx.el.div(
+        rx.el.div(
+            sidebar(),
+            rx.el.main(
                 child,
-                padding="6",
-                width="100%",
-                max_width="1200px",
-                margin="0 auto",
-                height="100%",
+                rx.toast.provider(),
+                class_name="p-8 flex flex-col w-full min-h-[100vh] overflow-y-auto",
             ),
-            width="100%",
-            height="100vh",
-            overflow_y="auto",
-            bg=rx.color("gray", 1),
-        ),
-        spacing="0",
-        height="100vh",
-        width="100%",
+            class_name="flex flex-row bg-gray-50 min-h-screen w-full",
+        )
     )

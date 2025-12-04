@@ -3,7 +3,6 @@
 import reflex as rx
 
 from . import ui
-from .state import State
 
 
 def index() -> rx.Component:
@@ -11,7 +10,7 @@ def index() -> rx.Component:
     return ui.dashboard_page()
 
 
-app = rx.App(theme=rx.theme(appearance="light", has_background=True, radius="large", accent_color="teal"))
+app = rx.App(theme=rx.theme(appearance="light", has_background=False, radius="medium", accent_color="indigo"))
 
 app.add_page(index, "/", "Dashboard")
 app.add_page(ui.transaction_page(), "/transactions", "Transactions")

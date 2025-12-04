@@ -1,7 +1,7 @@
 import reflex as rx
 
 from expense_tracker.models import Transaction
-from expense_tracker.state import State
+from expense_tracker.state.account_state import AccountState
 from expense_tracker.ui.layout import base_layout
 
 
@@ -81,15 +81,15 @@ def dashboard_content() -> rx.Component:
         rx.heading("Dashboard", size="8", weight="bold", margin_bottom="2"),
         # Top Stats Row
         rx.grid(
-            stat_card("Net Worth", f"${State.net_worth}", "Total Assets - Liabilities", "wallet", "blue"),
+            stat_card("Net Worth", f"${AccountState.net_worth}", "Total Assets - Liabilities", "wallet", "blue"),
             stat_card(
                 "Active Subs",
-                f"{State.active_subscriptions.length()}",
+                f"{AccountState.active_subscriptions.length()}",
                 "Recurring Payments",
                 "calendar-clock",
                 "purple",
             ),
-            stat_card("Accounts", f"{State.accounts.length()}", "Active Banks & Wallets", "landmark", "teal"),
+            stat_card("Accounts", f"{AccountState.accounts.length()}", "Active Banks & Wallets", "landmark", "teal"),
             columns="3",
             spacing="4",
             width="100%",
@@ -106,7 +106,9 @@ def dashboard_content() -> rx.Component:
                         margin_bottom="2",
                     ),
                     rx.scroll_area(
-                        rx.vstack(rx.foreach(State.recent_transactions, transaction_item), width="100%", spacing="0"),
+                        rx.vstack(
+                            rx.foreach(AccountState.recent_transactions, transaction_item), width="100%", spacing="0"
+                        ),
                         height="350px",
                         type="always",
                         scrollbars="vertical",
@@ -135,7 +137,7 @@ def dashboard_content() -> rx.Component:
         ),
         spacing="4",
         width="100%",
-        on_mount=State.load_dashboard_data,
+        on_mount=AccountState.load_values,
     )
 
 

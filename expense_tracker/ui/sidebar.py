@@ -1,80 +1,73 @@
 import reflex as rx
 
+from expense_tracker.state.account_state import AccountState
 
-def sidebar_item(text: str, icon: str, url: str) -> rx.Component:
-    return rx.link(
-        rx.hstack(
-            rx.icon(icon, size=20),
-            rx.text(text, size="3", weight="medium"),
-            width="100%",
-            padding_x="3",
-            padding_y="2",
-            align_items="center",
-            spacing="3",
-            color_scheme="gray",
-            border_radius="md",
-            _hover={"bg": rx.color("accent", 4), "color": rx.color("accent", 11)},
-            transition="all 0.15s ease",
+
+def sidebar_item(item: dict[str, str]) -> rx.Component:
+    """Component for a single item in the sidebar."""
+    is_active = AccountState.active_page == item["name"]
+    return rx.el.a(
+        rx.el.div(
+            rx.icon(tag=item["icon"], class_name="w-5 h-5 mr-3"),
+            rx.el.span(item["name"]),
+            class_name=rx.cond(
+                is_active,
+                "flex items-center px-4 py-2.5 text-sm font-semibold text-gray-900 bg-gray-100 rounded-lg",
+                "flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg transition-colors duration-150 cursor-pointer",
+            ),
         ),
-        href=url,
-        width="100%",
-        underline="none",
+        on_click=lambda: AccountState.set_active_page(item["name"]),
+        href=item["url"],
     )
 
 
 def sidebar() -> rx.Component:
-    return rx.vstack(
-        # App Logo
-        rx.hstack(
-            rx.center(
-                rx.icon("wallet", color="white", size=20),
-                bg=rx.color("teal", 9),
-                width="32px",
-                height="32px",
-                border_radius="md",
+    """The sidebar component for navigation."""
+    return rx.el.div(
+        rx.el.div(
+            rx.el.h2("Account Management", class_name="text-md font-bold text-gray-900"),
+            class_name="p-4",
+        ),
+        rx.el.nav(
+            rx.el.div(
+                rx.foreach(AccountState.sidebar_items, sidebar_item),
+                class_name="space-y-1",
             ),
-            rx.heading("Finance", size="5", weight="bold"),
-            align_items="center",
-            padding_x="4",
-            padding_y="5",
-            margin_bottom="2",
-            width="100%",
+            class_name="flex-grow px-4 overflow-y-auto",
         ),
-        # Navigation
-        rx.vstack(
-            sidebar_item("Dashboard", "layout-dashboard", "/"),
-            sidebar_item("Transactions", "arrow-right-left", "/transactions"),
-            sidebar_item("Accounts", "landmark", "/accounts"),
-            sidebar_item("Liabilities", "credit-card", "/liabilities"),
-            sidebar_item("Subscriptions", "calendar-clock", "/subscriptions"),
-            sidebar_item("Budget", "piggy-bank", "/budgets"),
-            sidebar_item("Categories", "tag", "/categories"),
-            spacing="1",
-            width="100%",
-            padding_x="3",
-        ),
-        rx.spacer(),
-        rx.divider(color=rx.color("gray", 5)),
-        # User Profile
-        rx.hstack(
-            rx.avatar(fallback="US", size="2", radius="full"),
-            rx.vstack(
-                rx.text("User", size="2", weight="bold"),
-                rx.text("Pro Plan", size="1", color_scheme="gray"),
-                spacing="0",
+        rx.el.div(
+            rx.el.div(
+                rx.el.a(
+                    rx.icon(
+                        tag="circle_plus",
+                        class_name="w-5 h-5 mr-3",
+                    ),
+                    rx.el.span("Help & Support"),
+                    href="#",
+                    class_name="flex items-center px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-lg transition-colors duration-150",
+                ),
+                class_name="mb-2 pt-4 border-t border-gray-200",
             ),
-            padding="4",
-            width="100%",
-            align_items="center",
+            rx.el.div(
+                rx.el.button(
+                    rx.el.div(
+                        rx.el.div(
+                            AccountState.user_name[0],
+                            class_name="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center font-semibold text-sm mr-3",
+                        )
+                    ),
+                    rx.el.span(
+                        AccountState.user_name,
+                        class_name="text-sm font-medium text-gray-700",
+                    ),
+                    rx.icon(
+                        tag="chevron_down",
+                        class_name="w-4 h-4 ml-auto text-gray-500",
+                    ),
+                    class_name="flex items-center w-full px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors duration-150",
+                )
+            ),
+            class_name="px-4 pb-4",
         ),
-        # Sidebar Styling
-        width="260px",
-        height="100vh",
-        bg=rx.color("gray", 2),
-        border_right=f"1px solid {rx.color('gray', 4)}",
-        # FIX: Ensure it is always displayed (removed conditional display)
-        display="flex",
-        position="sticky",
-        top="0",
-        left="0",
+        class_name="flex flex-col w-full max-w-[250px] h-screen bg-white border-r border-gray-200 sticky left-0 top-0 max-lg:hidden",
     )
