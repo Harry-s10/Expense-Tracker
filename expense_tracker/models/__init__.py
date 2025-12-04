@@ -2,6 +2,7 @@ from .account import Account, AccountType
 from .budget import Budget
 from .category import Category
 from .liability import DebtDirection, InterestPeriod, Liability, LiabilityType
+from .subscription import Subscription
 from .transaction import Transaction, TransactionType
 
 __all__ = [
@@ -15,4 +16,5 @@ __all__ = [
     "LiabilityType",
     "Transaction",
     "TransactionType",
+    "Subscription",
 ]
