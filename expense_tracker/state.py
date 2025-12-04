@@ -1,7 +1,7 @@
 import reflex as rx
 
-from expense_tracker import models
 from expense_tracker.core import AccountService, SubscriptionService, TransactionService
+from expense_tracker.models import Account, AccountType, Subscription, Transaction, TransactionType
 
 
 class State(rx.State):
@@ -10,8 +10,8 @@ class State(rx.State):
     """
 
     net_worth = 0.0
-    recent_transactions = []
-    active_subscriptions = []
+    recent_transactions: list[Transaction] = []
+    active_subscriptions: list[Subscription] = []
     accounts = []
 
     def load_dashboard_data(self):
@@ -23,14 +23,14 @@ class State(rx.State):
 
     def add_demo_data(self):
         with rx.session() as session:
-            acc = models.Account(name="Main Bank", balance=5000.0, type=models.AccountType.BANK, is_primary=True)  # pyright: ignore[reportCallIssue]
+            acc = Account(name="Main Bank", balance=5000.0, type=AccountType.BANK, is_primary=True)  # pyright: ignore[reportCallIssue]
             AccountService.create(session, acc)
 
-            txn = models.Transaction(  # pyright: ignore[reportCallIssue]
+            txn = Transaction(  # pyright: ignore[reportCallIssue]
                 name="Grocery Run",
                 amount=150.0,
                 category="Food",  # pyright: ignore[reportCallIssue]
-                type=models.TransactionType.EXPENSE,
+                type=TransactionType.EXPENSE,
                 source_account_id=acc.id,
             )
             TransactionService.create(session, txn)
