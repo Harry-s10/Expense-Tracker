@@ -48,7 +48,7 @@ class CategoryService:
         return category
 
     @staticmethod
-    def delete(session: Session, category_id: int, delete_linked_transaction: bool = False):
+    def delete(session: Session, category_id: int, delete_linked_transactions: bool = False):
         """
         Delete a Category.
         Args:
@@ -63,7 +63,7 @@ class CategoryService:
         linked_txns = session.exec(statement).all()
 
         for txn in linked_txns:
-            if delete_linked_transaction:
+            if delete_linked_transactions:
                 session.delete(txn)
             else:
                 txn.category_id = None
