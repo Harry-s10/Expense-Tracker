@@ -4,6 +4,8 @@ import reflex as rx
 
 from rxconfig import config
 
+from . import models
+
 
 class State(rx.State):
     """The app state."""

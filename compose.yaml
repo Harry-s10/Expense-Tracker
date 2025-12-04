@@ -1,0 +1,12 @@
+services:
+    expense_tracker:
+        build: .
+        ports:
+            - "3000:3000"
+            - "8000:8000"
+        volumes:
+            - sqlite_data:/app/data
+        environment:
+            - REFLEX_ENV=prod
+
+volumes: sqlite_data
