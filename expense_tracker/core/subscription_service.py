@@ -85,7 +85,7 @@ class SubscriptionService:
             date=current_datetime(),
             created_at=current_datetime(),
             source_account_id=sub.source_account_id,
-            destination_account_id=sub.destination_account_id,
+            # destination_account_id=sub.destination_account_id,
             category_id=sub.category_id,
             budget_id=sub.budget_id,
         )
@@ -96,3 +96,28 @@ class SubscriptionService:
         session.commit()
         session.refresh(sub)
         return new_txn
+
+    @staticmethod
+    def activate(session: Session, sub_id: int):
+        sub = SubscriptionService.get(session, sub_id)
+        if not sub:
+            raise ValueError(f"Subscription ID {sub_id} not found.")
+        sub.is_cancelled = False
+        session.add(sub)
+        session.commit()
+        session.refresh(sub)
+        return sub
+
+    @staticmethod
+    def delete(session: Session, sub_id: int):
+        sub = SubscriptionService.get(session, sub_id)
+        if not sub:
+            raise ValueError(f"Subscription ID {sub_id} not found.")
+        session.delete(sub)
+        session.commit()
+
+    @staticmethod
+    def count_active(session: Session):
+        statement = select(func.count(Subscription.name)).where(not Subscription.is_cancelled)
+        result = session.exec(statement).first()
+        return result if result else 0

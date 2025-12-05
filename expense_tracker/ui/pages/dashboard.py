@@ -2,36 +2,9 @@ import reflex as rx
 
 from expense_tracker.models import Transaction
 from expense_tracker.state.account_state import AccountState
+from expense_tracker.state.subscription_state import SubscriptionState
 from expense_tracker.ui.layout import base_layout
-
-
-def stat_card(label: str, value: str, help_text: str, icon: str, color_scheme: str):
-    """
-    A modern stat card with an icon and trend indicator.
-    """
-    return rx.card(
-        rx.hstack(
-            rx.vstack(
-                rx.text(label, size="2", weight="medium", color_scheme="gray"),
-                rx.heading(value, size="7", weight="bold"),
-                rx.text(help_text, size="1", color_scheme="gray"),
-                align_items="start",
-                spacing="1",
-            ),
-            rx.spacer(),
-            rx.center(
-                rx.icon(icon, size=24, color=rx.color(color_scheme, 11)),
-                width="48px",
-                height="48px",
-                border_radius="full",
-                bg=rx.color(color_scheme, 3),
-            ),
-            width="100%",
-            align_items="center",
-        ),
-        size="3",
-        variant="surface",
-    )
+from expense_tracker.ui.stat_card import stat_card
 
 
 def transaction_item(txn: Transaction):
@@ -84,7 +57,7 @@ def dashboard_content() -> rx.Component:
             stat_card("Net Worth", f"${AccountState.net_worth}", "Total Assets - Liabilities", "wallet", "blue"),
             stat_card(
                 "Active Subs",
-                f"{AccountState.active_subscriptions.length()}",
+                f"{SubscriptionState.active_subscription.length()}",
                 "Recurring Payments",
                 "calendar-clock",
                 "purple",
