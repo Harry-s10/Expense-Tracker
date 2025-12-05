@@ -16,6 +16,6 @@ class Subscription(rx.Model, table=True):
     is_paid: Annotated[bool, Field(False)]
     is_cancelled: Annotated[bool, Field(False)]
     source_account_id: Annotated[int | None, Field(None, foreign_key="account.id")]
-    destination_account_id: Annotated[int | None, Field(None, foreign_key="account.id")]
+    # destination_account_id: Annotated[int | None, Field(None, foreign_key="account.id")]
     category_id: Annotated[int | None, Field(None, foreign_key="category.id")]
     budget_id: Annotated[int | None, Field(None, foreign_key="budget.id")]

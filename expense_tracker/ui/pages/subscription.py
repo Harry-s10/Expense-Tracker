@@ -3,10 +3,27 @@ import reflex as rx
 from expense_tracker.models import Subscription
 from expense_tracker.state import SubscriptionState
 from expense_tracker.ui.layout import base_layout
+from expense_tracker.ui.stat_card import stat_card
 
 
 def subscription_page() -> rx.Component:
     return base_layout(subscriptions_content())
+
+
+def status_badge(is_cancelled: bool):
+    return rx.cond(
+        is_cancelled,
+        rx.text(
+            "Cancelled",
+            as_="span",
+            class_name="bg-gray-100 text-gray-500 text-xs font-semibold px-2.5 py-0.5 rounded border border-gray-200",
+        ),
+        rx.text(
+            "Active",
+            as_="span",
+            class_name="bg-green-100 text-green-700 text-xs font-semibold px-2.5 py-0.5 rounded border border-green-200",
+        ),
+    )
 
 
 def subscription_dialog() -> rx.Component:
@@ -134,13 +151,13 @@ def subscription_dialog() -> rx.Component:
                     rx.button(
                         "Cancel",
                         type="button",
-                        on_click=SubscriptionState.toggle_sub_dialog,
+                        on_click=SubscriptionState.toggle_dialog,
                         class_name="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600 transition-colors",
                     ),
                 ),
                 rx.button(
                     "Save",
-                    on_click=SubscriptionState.save_subscription,
+                    on_click=SubscriptionState.save,
                     class_name="ml-3 px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm transition-all",
                 ),
                 justify="end",
@@ -148,8 +165,8 @@ def subscription_dialog() -> rx.Component:
             ),
             class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-md w-full border border-slate-100 dark:border-slate-800 max-h-[85vh] overflow-y-auto",
         ),
-        open=SubscriptionState.is_sub_dialog_open,
-        on_open_change=SubscriptionState.set_is_sub_dialog_open,
+        open=SubscriptionState.is_dialog_open,
+        on_open_change=SubscriptionState.set_is_dialog_open,
     )
 
 
@@ -178,7 +195,7 @@ def subscription_card(sub: Subscription) -> rx.Component:
                         rx.icon("pencil", size=16),
                         variant="ghost",
                         class_name="h-8 w-8 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-full",
-                        on_click=lambda: SubscriptionState.open_edit_sub_dialog(sub),
+                        on_click=lambda: SubscriptionState.open_edit_dialog(sub),
                     ),
                 ),
                 class_name="flex-1 ml-4 items-start",
@@ -189,37 +206,58 @@ def subscription_card(sub: Subscription) -> rx.Component:
         rx.flex(
             rx.box(
                 rx.text("NEXT DUE", class_name="text-[10px] font-bold text-slate-400 uppercase tracking-wider"),
-                rx.text(
-                    sub.schedule_date.to_string(),
+                rx.moment(
+                    sub.schedule_date,
+                    format="DD-MMM-YY",
                     class_name="text-sm font-semibold text-slate-700 dark:text-slate-200",
                 ),
             ),
             rx.spacer(),
             rx.badge(
-                rx.cond(sub.is_paid, "Paid", "Pending"),
-                color_scheme=rx.cond(sub.is_paid, "green", "amber"),
+                rx.cond(sub.is_cancelled, "Cancelled", rx.cond(sub.is_paid, "Paid", "Pending")),
+                color_scheme=rx.cond(sub.is_cancelled, "red", rx.cond(sub.is_paid, "green", "amber")),
                 variant="soft",
                 radius="full",
             ),
             class_name="flex items-center w-full mb-4 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-100 dark:border-slate-800",
         ),
         # Action Buttons
-        rx.grid(
-            rx.button(
-                rx.icon("check", size=16),
-                "Mark Paid",
-                on_click=lambda: SubscriptionState.pay_subscription(sub.id),
-                class_name="flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-300 dark:hover:bg-teal-900/30 rounded-lg transition-colors w-full",
-                disabled=sub.is_paid,
+        rx.cond(
+            sub.is_cancelled,
+            rx.grid(
+                rx.button(
+                    rx.icon("power", size=16),
+                    "Turn on",
+                    on_click=lambda: SubscriptionState.activate(sub.id),
+                    class_name="flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-300 dark:hover:bg-teal-900/50 rounded-lg transition-colors w-full",
+                ),
+                rx.button(
+                    rx.icon("trash-2", size=16),
+                    "Delete",
+                    on_click=lambda: SubscriptionState.delete(sub.id),
+                    class_name="flex items-center justify-center px-3 py-2 text-sm font-medium text-red-600 bg-white border border-slate-200 hover:bg-red-50 dark:bg-slate-800 dark:border-slate-700 dark:text-red-400 dark:hover:text-white-500 dark:hover:bg-red-900 rounded-lg transition-colors w-full",
+                ),
+                columns="2",
+                spacing="3",
+                width="100%",
             ),
-            rx.button(
-                "Cancel Sub",
-                on_click=lambda: SubscriptionState.cancel_subscription(sub.id),
-                class_name="flex items-center justify-center px-3 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 rounded-lg transition-colors w-full",
+            rx.grid(
+                rx.button(
+                    rx.icon("check", size=16),
+                    "Mark Paid",
+                    on_click=lambda: SubscriptionState.mark_paid(sub.id),
+                    class_name="flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-300 dark:hover:bg-teal-900/30 rounded-lg transition-colors w-full",
+                    disabled=sub.is_paid,
+                ),
+                rx.button(
+                    "Cancel Sub",
+                    on_click=lambda: SubscriptionState.cancel(sub.id),
+                    class_name="flex items-center justify-center px-3 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 rounded-lg transition-colors w-full",
+                ),
+                columns="2",
+                spacing="3",
+                width="100%",
             ),
-            columns="2",
-            spacing="3",
-            width="100%",
         ),
         class_name="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-200",
     )
@@ -240,10 +278,27 @@ def subscriptions_content() -> rx.Component:
             rx.button(
                 rx.icon("plus", size=18, class_name="mr-2"),
                 "Add Subscription",
-                on_click=SubscriptionState.open_add_sub_dialog,
+                on_click=SubscriptionState.open_add_dialog,
                 class_name="inline-flex items-center px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all hover:shadow-md active:scale-95",
             ),
             class_name="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8",
+        ),
+        rx.box(
+            stat_card(
+                "Monthly Costs",
+                f"{SubscriptionState.total_monthly_amount}",
+                "",  # TODO: Add how much is paid in current month
+                "wallet",
+                "blue",
+            ),
+            stat_card(
+                "Active Subs",
+                f"{SubscriptionState.active_subscription.length()}",
+                "",
+                "calendar-clock",
+                "purple",
+            ),
+            class_name="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8",
         ),
         # Grid
         rx.box(
@@ -274,5 +329,5 @@ def subscriptions_content() -> rx.Component:
         # Dialog
         subscription_dialog(),
         class_name="w-full max-w-screen-xl mx-auto pb-20",
-        on_mount=SubscriptionState.load_subscriptions,
+        on_mount=SubscriptionState.fetch,
     )
