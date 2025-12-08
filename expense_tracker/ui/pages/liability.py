@@ -13,63 +13,95 @@ def liability_page() -> rx.Component:
 def direction_badge(direction: str):
     return rx.cond(
         direction == DebtDirection.PAYABLE.value,
-        rx.text("I Owe", as_="span", class_name="bg-red-100 text-red-700 text-xs font-bold px-2 py-1 rounded-md"),
-        rx.text(
-            "I'm Owed", as_="span", class_name="bg-green-100 text-green-700 text-xs font-bold px-2 py-1 rounded-md"
+        rx.badge(
+            "I Owe",
+            color_scheme="red",
+            variant="soft",
+            radius="full",
+            class_name="px-2",
+        ),
+        rx.badge(
+            "I'm Owed",
+            color_scheme="green",
+            variant="soft",
+            radius="full",
+            class_name="px-2",
         ),
     )
 
 
 def liability_card(l: Liability):
     """
-    Displays liability details.
+    Displays liability details using the standardized card style.
     """
     return rx.box(
-        # Header Row
-        rx.box(
-            rx.box(
-                rx.text(l.name, class_name="font-bold text-gray-800 text-lg"),
-                rx.text(l.type, class_name="text-xs text-gray-500 uppercase tracking-wide"),
-                class_name="flex flex-col",
+        rx.flex(
+            # Icon
+            rx.center(
+                rx.icon("landmark", size=24, class_name="text-teal-600 dark:text-teal-400"),
+                class_name="w-12 h-12 rounded-full bg-teal-50 dark:bg-teal-900/20 shrink-0",
             ),
+            # Header Content
+            rx.box(
+                rx.text(l.name, class_name="text-base font-bold text-slate-900 dark:text-white"),
+                rx.text(l.type, class_name="text-sm font-medium text-slate-500 dark:text-slate-400"),
+                class_name="ml-4 flex-1",
+            ),
+            rx.spacer(),
+            # Badge
             direction_badge(l.direction),
-            class_name="flex justify-between items-start mb-4",
+            class_name="flex w-full items-center mb-6",
         ),
         # Financial Details Grid
-        rx.box(
+        rx.grid(
             # Principal
             rx.box(
-                rx.text("Principal", class_name="text-xs text-gray-400"),
-                rx.text(f"${l.amount:,.2f}", class_name="font-semibold text-gray-700"),
+                rx.text("Principal", class_name="text-xs font-medium text-slate-500 dark:text-slate-400"),
+                rx.text(f"${l.amount:,.2f}", class_name="text-sm font-bold text-slate-700 dark:text-slate-200"),
             ),
-            # Interest Rate
+            # Interest
             rx.box(
-                rx.text("Interest", class_name="text-xs text-gray-400"),
-                rx.text(f"{l.interest}% {l.interest_period.split(' ')[1]}", class_name="font-semibold text-gray-700"),
+                rx.text("Interest", class_name="text-xs font-medium text-slate-500 dark:text-slate-400"),
+                rx.text(
+                    f"{l.interest}% {l.interest_period.split(' ')[1]}",
+                    class_name="text-sm font-bold text-slate-700 dark:text-slate-200",
+                ),
             ),
-            # Total With Interest
+            # Total Value
             rx.box(
-                rx.text("Total Value", class_name="text-xs text-gray-400"),
-                rx.text(f"${l.total_amount_with_interest:,.2f}", class_name="font-semibold text-indigo-600"),
+                rx.text("Total Value", class_name="text-xs font-medium text-slate-500 dark:text-slate-400"),
+                rx.text(
+                    f"${l.total_amount_with_interest:,.2f}",
+                    class_name="text-sm font-bold text-indigo-600 dark:text-indigo-400",
+                ),
             ),
-            # Monthly Payment (EMI)
+            # Monthly Payment
             rx.box(
-                rx.text("Est. Monthly", class_name="text-xs text-gray-400"),
-                rx.text(f"${l.monthly_payment:,.2f}", class_name="font-semibold text-orange-600"),
+                rx.text("Est. Monthly", class_name="text-xs font-medium text-slate-500 dark:text-slate-400"),
+                rx.text(
+                    f"${l.monthly_payment:,.2f}",
+                    class_name="text-sm font-bold text-orange-600 dark:text-orange-400",
+                ),
             ),
-            class_name="grid grid-cols-2 gap-4 mb-4 bg-gray-50 p-3 rounded-lg",
+            columns="2",
+            gap="4",
+            class_name="mb-6 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-lg border border-slate-100 dark:border-slate-800",
         ),
         # Progress / Remaining
         rx.box(
-            rx.box(
-                rx.text("Remaining Balance", class_name="text-sm font-medium text-gray-600"),
-                rx.text(f"${l.remaining_amount:,.2f}", class_name="text-xl font-bold text-gray-900"),
-                class_name="flex justify-between items-end mb-2",
+            rx.flex(
+                rx.text("Remaining Balance", class_name="text-sm font-medium text-slate-600 dark:text-slate-300"),
+                rx.spacer(),
+                rx.text(
+                    f"${l.remaining_amount:,.2f}",
+                    class_name="text-lg font-bold text-slate-900 dark:text-white",
+                ),
+                class_name="mb-2 items-end",
             ),
-            # Simple Progress Bar logic
+            # Progress Bar
             rx.box(
                 rx.box(
-                    class_name="bg-indigo-600 h-2.5 rounded-full",
+                    class_name="bg-indigo-600 dark:bg-indigo-500 h-2 rounded-full transition-all duration-500",
                     style={
                         "width": rx.cond(
                             l.total_amount_with_interest > 0,
@@ -78,37 +110,42 @@ def liability_card(l: Liability):
                         )
                     },
                 ),
-                class_name="w-full bg-gray-200 rounded-full h-2.5",
+                class_name="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 mb-2 overflow-hidden",
             ),
-            rx.text(f"Paid: ${l.amount_paid:,.2f}", class_name="text-xs text-gray-400 mt-1 text-right"),
+            rx.text(
+                f"Paid: ${l.amount_paid:,.2f}",
+                class_name="text-xs text-slate-500 dark:text-slate-400 text-right",
+            ),
             class_name="mb-6",
         ),
-        # Dates & Actions
-        rx.box(
+        # Footer Actions
+        rx.flex(
             rx.box(
-                rx.icon("calendar", class_name="w-4 h-4 text-gray-400 mr-2"),
+                rx.icon("calendar", size=14, class_name="mr-1.5 text-slate-400"),
                 rx.text(
                     rx.cond(l.end_date, f"Ends: {l.end_date.to(str).split(' ')[0]}", "Ends: N/A"),
-                    class_name="text-xs text-gray-500",
+                    class_name="text-xs text-slate-500 dark:text-slate-400",
                 ),
                 class_name="flex items-center",
             ),
-            rx.box(
-                rx.button(
-                    rx.icon("pencil", class_name="w-4 h-4"),
+            rx.spacer(),
+            rx.flex(
+                rx.icon_button(
+                    rx.icon("pencil", size=16),
+                    variant="ghost",
+                    class_name="h-8 w-8 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-full transition-colors",
                     on_click=lambda: LiabilityState.open_edit_dialog(l),
-                    class_name="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors",
                 ),
-                rx.button(
-                    rx.icon("trash-2", class_name="w-4 h-4"),
+                rx.icon_button(
+                    rx.icon("trash-2", size=16),
+                    variant="ghost",
+                    class_name="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full transition-colors ml-1",
                     on_click=lambda: LiabilityState.delete_liability(l.id),
-                    class_name="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors",
                 ),
-                class_name="flex gap-1",
             ),
-            class_name="flex justify-between items-center pt-4 border-t border-gray-100",
+            class_name="items-center pt-4 border-t border-slate-100 dark:border-slate-800",
         ),
-        class_name="bg-white p-5 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow",
+        class_name="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-200",
     )
 
 
@@ -117,150 +154,247 @@ def liability_dialog():
         rx.dialog.content(
             rx.dialog.title(
                 rx.cond(LiabilityState.is_editing, "Edit Liability", "New Liability"),
-                class_name="text-xl font-bold mb-4",
+                class_name="text-xl font-bold text-slate-900 dark:text-white mb-1",
+            ),
+            rx.dialog.description(
+                "Track loans, debts, or receivables.",
+                class_name="text-sm text-slate-500 dark:text-slate-400 mb-6",
             ),
             rx.scroll_area(
-                rx.flex(
-                    # --- Basic Info ---
-                    rx.text("Name", class_name="text-sm font-medium text-gray-700"),
-                    rx.input(
-                        value=LiabilityState.form_name, on_change=LiabilityState.set_form_name, class_name="w-full mb-3"
+                rx.vstack(
+                    rx.box(
+                        rx.text("Name", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                        rx.input(
+                            placeholder="e.g. Home Loan, Car Loan",
+                            value=LiabilityState.form_name,
+                            on_change=LiabilityState.set_form_name,
+                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                        ),
+                        class_name="w-full",
                     ),
                     rx.grid(
                         rx.box(
-                            rx.text("Type", class_name="text-sm font-medium text-gray-700"),
-                            rx.select(
-                                [t.value for t in LiabilityType],
+                            rx.text(
+                                "Type", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                            ),
+                            rx.select.root(
+                                rx.select.trigger(
+                                    class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300"
+                                ),
+                                rx.select.content(
+                                    rx.select.group(
+                                        rx.foreach(
+                                            [t.value for t in LiabilityType], lambda t: rx.select.item(t, value=t)
+                                        )
+                                    ),
+                                    class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                                ),
                                 value=LiabilityState.form_type,
                                 on_change=LiabilityState.set_form_type,
-                                class_name="w-full",
                             ),
                         ),
                         rx.box(
-                            rx.text("Direction", class_name="text-sm font-medium text-gray-700"),
-                            rx.select(
-                                [d.value for d in DebtDirection],
+                            rx.text(
+                                "Direction",
+                                class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                            ),
+                            rx.select.root(
+                                rx.select.trigger(
+                                    class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300"
+                                ),
+                                rx.select.content(
+                                    rx.select.group(
+                                        rx.foreach(
+                                            [d.value for d in DebtDirection], lambda d: rx.select.item(d, value=d)
+                                        )
+                                    ),
+                                    class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                                ),
                                 value=LiabilityState.form_direction,
                                 on_change=LiabilityState.set_form_direction,
-                                class_name="w-full",
                             ),
                         ),
-                        cols="2",
-                        gap="3",
-                        class_name="mb-3",
+                        columns="2",
+                        spacing="4",
+                        class_name="w-full",
                     ),
-                    # --- Financials ---
-                    rx.text("Principal Amount ($)", class_name="text-sm font-medium text-gray-700"),
-                    rx.input(
-                        value=LiabilityState.form_amount,
-                        on_change=LiabilityState.set_form_amount,
-                        type="number",
-                        class_name="w-full mb-3",
+                    # Financials Section
+                    rx.text(
+                        "Financial Details",
+                        class_name="text-xs font-bold uppercase text-slate-400 mt-2 mb-1 tracking-wider",
+                    ),
+                    rx.box(
+                        rx.text(
+                            "Principal Amount ($)",
+                            class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                        ),
+                        rx.input(
+                            value=LiabilityState.form_amount,
+                            on_change=LiabilityState.set_form_amount,
+                            type="number",
+                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                        ),
+                        class_name="w-full",
                     ),
                     rx.grid(
                         rx.box(
-                            rx.text("Interest Rate (%)", class_name="text-sm font-medium text-gray-700"),
+                            rx.text(
+                                "Interest Rate (%)",
+                                class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                            ),
                             rx.input(
                                 value=LiabilityState.form_interest,
                                 on_change=LiabilityState.set_form_interest,
                                 type="number",
-                                class_name="w-full",
+                                class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
                             ),
                         ),
                         rx.box(
-                            rx.text("Period", class_name="text-sm font-medium text-gray-700"),
-                            rx.select(
-                                [p.value for p in InterestPeriod],
+                            rx.text(
+                                "Period", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                            ),
+                            rx.select.root(
+                                rx.select.trigger(
+                                    class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300"
+                                ),
+                                rx.select.content(
+                                    rx.select.group(
+                                        rx.foreach(
+                                            [p.value for p in InterestPeriod], lambda p: rx.select.item(p, value=p)
+                                        )
+                                    ),
+                                    class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                                ),
                                 value=LiabilityState.form_interest_period,
                                 on_change=LiabilityState.set_form_interest_period,
-                                class_name="w-full",
                             ),
                         ),
-                        cols="2",
-                        gap="3",
-                        class_name="mb-3",
+                        columns="2",
+                        spacing="4",
+                        class_name="w-full",
                     ),
-                    # --- Tracking ---
-                    rx.text("Amount Paid So Far ($)", class_name="text-sm font-medium text-gray-700"),
-                    rx.input(
-                        value=LiabilityState.form_amount_paid,
-                        on_change=LiabilityState.set_form_amount_paid,
-                        type="number",
-                        class_name="w-full mb-3",
+                    rx.box(
+                        rx.text(
+                            "Amount Paid So Far ($)",
+                            class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                        ),
+                        rx.input(
+                            value=LiabilityState.form_amount_paid,
+                            on_change=LiabilityState.set_form_amount_paid,
+                            type="number",
+                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                        ),
+                        class_name="w-full",
                     ),
-                    # --- Dates ---
+                    # Dates Section
+                    rx.text(
+                        "Timeline", class_name="text-xs font-bold uppercase text-slate-400 mt-2 mb-1 tracking-wider"
+                    ),
                     rx.grid(
                         rx.box(
-                            rx.text("Start Date", class_name="text-sm font-medium text-gray-700"),
+                            rx.text(
+                                "Start Date",
+                                class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                            ),
                             rx.input(
                                 type="date",
                                 value=LiabilityState.form_start_date,
                                 on_change=LiabilityState.set_form_start_date,
-                                class_name="w-full",
+                                class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
                             ),
                         ),
                         rx.box(
-                            rx.text("End Date", class_name="text-sm font-medium text-gray-700"),
+                            rx.text(
+                                "End Date",
+                                class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                            ),
                             rx.input(
                                 type="date",
                                 value=LiabilityState.form_end_date,
                                 on_change=LiabilityState.set_form_end_date,
-                                class_name="w-full",
+                                class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
                             ),
                         ),
-                        cols="2",
-                        gap="3",
-                        class_name="mb-3",
+                        columns="2",
+                        spacing="4",
+                        class_name="w-full",
                     ),
-                    # --- Accounts ---
-                    rx.text("Source Account (e.g. Bank paying EMI)", class_name="text-sm font-medium text-gray-700"),
-                    rx.select.root(
-                        rx.select.trigger(placeholder="Select Account", class_name="w-full mb-3"),
-                        rx.select.content(
-                            rx.select.group(
-                                rx.foreach(
-                                    LiabilityState.account_options,
-                                    lambda account: rx.select.item(account[0], value=account[1]),
-                                )
-                            )
-                        ),
-                        value=LiabilityState.form_source_account_id,
-                        on_change=LiabilityState.set_form_source_account_id,
-                    ),
+                    # Accounts Section
                     rx.text(
-                        "Destination Account (e.g. Asset receiving loan)",
-                        class_name="text-sm font-medium text-gray-700",
+                        "Linked Accounts",
+                        class_name="text-xs font-bold uppercase text-slate-400 mt-2 mb-1 tracking-wider",
                     ),
-                    rx.select.root(
-                        rx.select.trigger(placeholder="Select Account", class_name="w-full mb-6"),
-                        rx.select.content(
-                            rx.select.group(
-                                rx.foreach(
-                                    LiabilityState.account_options,
-                                    lambda account: rx.select.item(account[0], value=account[1]),
-                                )
-                            )
+                    rx.box(
+                        rx.text(
+                            "Source Account (Payer)",
+                            class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                         ),
-                        value=LiabilityState.form_destination_account_id,
-                        on_change=LiabilityState.set_form_destination_account_id,
+                        rx.select.root(
+                            rx.select.trigger(
+                                placeholder="Select Account",
+                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
+                            ),
+                            rx.select.content(
+                                rx.select.group(
+                                    rx.foreach(
+                                        LiabilityState.account_options,
+                                        lambda account: rx.select.item(account[0], value=account[1]),
+                                    )
+                                ),
+                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                            ),
+                            value=LiabilityState.form_source_account_id,
+                            on_change=LiabilityState.set_form_source_account_id,
+                        ),
+                        class_name="w-full",
                     ),
-                    direction="column",
+                    rx.box(
+                        rx.text(
+                            "Destination Account (Receiver)",
+                            class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                        ),
+                        rx.select.root(
+                            rx.select.trigger(
+                                placeholder="Select Account",
+                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
+                            ),
+                            rx.select.content(
+                                rx.select.group(
+                                    rx.foreach(
+                                        LiabilityState.account_options,
+                                        lambda account: rx.select.item(account[0], value=account[1]),
+                                    )
+                                ),
+                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                            ),
+                            value=LiabilityState.form_destination_account_id,
+                            on_change=LiabilityState.set_form_destination_account_id,
+                        ),
+                        class_name="w-full",
+                    ),
+                    spacing="4",
+                    class_name="w-full",
                 ),
                 class_name="max-h-[70vh] pr-4",
             ),
             rx.flex(
                 rx.dialog.close(
-                    rx.button("Cancel", variant="soft", color_scheme="gray", on_click=LiabilityState.close_dialog)
+                    rx.button(
+                        "Cancel",
+                        type="button",
+                        on_click=LiabilityState.close_dialog,
+                        class_name="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600 dark:hover:bg-slate-700 transition-colors",
+                    ),
                 ),
                 rx.button(
                     "Save",
                     on_click=LiabilityState.save_liability,
-                    class_name="bg-indigo-600 text-white hover:bg-indigo-700 ml-2",
+                    class_name="ml-3 px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm transition-all",
                 ),
                 justify="end",
-                class_name="mt-4 pt-4 border-t",
+                class_name="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800",
             ),
-            class_name="max-w-lg w-full",
+            class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-lg w-full border border-slate-100 dark:border-slate-800",
         ),
         open=LiabilityState.is_dialog_open,
         on_open_change=LiabilityState.set_is_dialog_open,
@@ -269,52 +403,79 @@ def liability_dialog():
 
 def liability_context():
     return rx.box(
-        # Header
+        # Page Header
         rx.flex(
             rx.box(
                 rx.heading(
-                    "Liabilities & Loans", class_name="text-3xl font-bold text-slate-900 dark:text-white tracking-tight"
+                    "Liabilities & Loans",
+                    class_name="text-3xl font-bold text-slate-900 dark:text-white tracking-tight",
                 ),
-                rx.text("Manage liabilities and loans.", class_name="text-sm text-slate-500 dark:text-slate-400 mt-1"),
+                rx.text(
+                    "Manage your debts, loans, and receivables.",
+                    class_name="text-sm text-slate-500 dark:text-slate-400 mt-1",
+                ),
             ),
             rx.button(
                 rx.icon("plus", size=18, class_name="mr-2"),
                 "Add Liability",
                 on_click=LiabilityState.open_add_dialog,
-                lass_name="inline-flex items-center px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all hover:shadow-md active:scale-95",
+                class_name="inline-flex items-center px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all hover:shadow-md active:scale-95",
             ),
             class_name="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8",
         ),
+        # Summary Stats
         rx.box(
-            stat_card("Total I Owe (Payable)", f"{LiabilityState.total_payable:,.2f}", "", "wallet", "blue"),
             stat_card(
-                "Total Owed to Me (Receivable)", f"{LiabilityState.total_receivable:,.2f}", "", "wallet", "green"
+                "Total I Owe",
+                f"{LiabilityState.total_payable:,.2f}",
+                "Outstanding Payables",
+                "trending-down",
+                "red",
             ),
+            stat_card(
+                "Total Owed to Me",
+                f"{LiabilityState.total_receivable:,.2f}",
+                "Outstanding Receivables",
+                "trending-up",
+                "green",
+            ),
+            stat_card(
+                "Active Liabilities",
+                f"{LiabilityState.liabilities.length()}",
+                "Open Accounts",
+                "activity",
+                "blue",
+            ),
+            # columns="3 md:3",
+            # gap="6",
+            class_name="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8",
         ),
-        # Content
+        # Grid Content
         rx.box(
             rx.foreach(LiabilityState.liabilities, liability_card),
             class_name="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6",
         ),
+        # Empty State
         rx.cond(
             LiabilityState.liabilities.length() == 0,
             rx.center(
                 rx.vstack(
                     rx.box(
-                        rx.icon("calendar-clock", size=48, stroke_width=1.5),
+                        rx.icon("landmark", size=48, stroke_width=1.5),
                         class_name="p-4 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mb-4",
                     ),
-                    rx.text("No active liabilities", class_name="text-lg font-semibold text-slate-900 dark:text-white"),
+                    rx.text("No liabilities found", class_name="text-lg font-semibold text-slate-900 dark:text-white"),
                     rx.text(
-                        "Add a liabilities or loans to track it here.",
-                        class_name="text-sm text-slate-500 dark:text-slate-400",
+                        "Add a loan or debt to start tracking.",
+                        class_name="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto",
                     ),
                     class_name="text-center",
                 ),
                 class_name="py-16 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/50",
             ),
         ),
+        # Dialog
         liability_dialog(),
-        class_name="min-h-screen bg-gray-50 font-sans text-gray-900 pb-20",
+        class_name="w-full max-w-screen-xl mx-auto pb-20",
         on_mount=LiabilityState.fetch_data,
     )
