@@ -1,8 +1,7 @@
 from sqlmodel import func, or_, select
 from sqlmodel.orm.session import Session
 
-from expense_tracker.models.account import Account
-from expense_tracker.models.transaction import Transaction
+from expense_tracker.models import Account, Transaction
 
 
 class AccountService:
