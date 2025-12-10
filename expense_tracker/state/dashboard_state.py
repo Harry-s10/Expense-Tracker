@@ -32,7 +32,7 @@ class DashboardState(rx.State):
     ]
 
     system_menu: list[MenuItem] = [
-        MenuItem(name="Settings", icon="settings", path="#"),
+        MenuItem(name="Settings", icon="settings", path="/settings"),
     ]
     active_page: str = "Dashboard"
     user_name: str = "Harish Soren"
