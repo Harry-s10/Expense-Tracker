@@ -4,6 +4,14 @@ import io
 import reflex as rx
 from pydantic import BaseModel
 
+from expense_tracker.core import (
+    AccountService,
+    BudgetService,
+    CategoryService,
+    LiabilityService,
+    SubscriptionService,
+    TransactionService,
+)
 from expense_tracker.models import Account, Budget, Category, Liability, Subscription, Transaction
 
 
@@ -65,6 +73,7 @@ class SettingsState(rx.State):
         if self.currency is None:
             self.currency = self.currencies_items[0].symbol
 
+    @rx.event
     def export_data(self, model_name: str):
         """
         Exports data for a specific model as a CSV.
@@ -82,12 +91,22 @@ class SettingsState(rx.State):
             "Subscriptions": Subscription,
             "Liabilities": Liability,
         }
+        service_map = {
+            "Transactions": TransactionService,
+            "Categories": CategoryService,
+            "Budgets": BudgetService,
+            "Accounts": AccountService,
+            "Subscriptions": SubscriptionService,
+            "Liabilites": LiabilityService,
+        }
 
         target_model = model_map.get(model_name)
+        target_service = service_map.get(model_name)
+        csv_data = None
         if target_model:
             with rx.session() as session:
                 # 1. Fetch Data
-                records = session.exec(select(target_model)).all()
+                records = target_service.get_all(session)
 
                 # 2. Convert to CSV string (Simulation)
                 output = io.StringIO()
@@ -103,12 +122,13 @@ class SettingsState(rx.State):
                         writer.writerow([getattr(record, c) for c in headers])
 
                 csv_data = output.getvalue()
-                # Trigger download logic here (e.g., using rx.download)
-                # For now, we just print or toast
-                print(f"Exported {len(records)} rows for {model_name}")
 
         self.is_exporting = False
-        return rx.toast.info(f"{model_name} exported successfully!")
+        return (
+            rx.download(data=csv_data, filename=f"{model_name}.csv")
+            if csv_data
+            else rx.toast.warning("No data to export")
+        )
 
     def import_csv_placeholder(self):
         return rx.toast.warning("CSV Import feature coming soon!")

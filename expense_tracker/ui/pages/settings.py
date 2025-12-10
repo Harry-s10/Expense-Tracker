@@ -22,7 +22,7 @@ def data_export_button(icon: str, label: str, model_name: str) -> rx.Component:
     return rx.button(
         rx.icon(icon, size=18, class_name="mr-2"),
         label,
-        on_click=lambda: SettingsState.export_data(model_name),
+        on_click=SettingsState.export_data(model_name),
         variant="soft",
     )
 
