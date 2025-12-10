@@ -2,6 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import DebtDirection, InterestPeriod, Liability, LiabilityType
 from expense_tracker.state import LiabilityState
+from expense_tracker.state.settings_state import SettingsState
 from expense_tracker.ui.components.form_dialog import form_dialog
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.components.primary_button import primary_button
@@ -215,7 +216,7 @@ def liability_dialog():
                 ),
                 rx.box(
                     rx.text(
-                        "Principal Amount ($)",
+                        f"Principal Amount ({SettingsState.currency})",
                         class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                     ),
                     rx.input(
@@ -263,7 +264,7 @@ def liability_dialog():
                 ),
                 rx.box(
                     rx.text(
-                        "Amount Paid So Far ($)",
+                        f"Amount Paid So Far ({SettingsState.currency})",
                         class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                     ),
                     rx.input(
@@ -383,14 +384,14 @@ def liability_context():
         rx.box(
             stat_card(
                 "Total I Owe",
-                f"{LiabilityState.total_payable:,.2f}",
+                f"{SettingsState.currency}{LiabilityState.total_payable:,.2f}",
                 "Outstanding Payables",
                 "trending-down",
                 "red",
             ),
             stat_card(
                 "Total Owed to Me",
-                f"{LiabilityState.total_receivable:,.2f}",
+                f"{SettingsState.currency}{LiabilityState.total_receivable:,.2f}",
                 "Outstanding Receivables",
                 "trending-up",
                 "green",

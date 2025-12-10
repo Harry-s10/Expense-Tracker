@@ -2,6 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import Transaction
 from expense_tracker.state.dashboard_state import DashboardState
+from expense_tracker.state.settings_state import SettingsState
 from expense_tracker.state.subscription_state import SubscriptionState
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.layout.layout import base_layout
@@ -38,7 +39,7 @@ def transaction_item(txn: Transaction):
         rx.hstack(
             # Conditional +/- sign
             rx.text(rx.cond(txn.type == "Expense", "-", "+"), weight="bold", size="3"),
-            rx.text(f"${txn.amount}", weight="bold", size="3"),
+            rx.text(f"{SettingsState.currency}{txn.amount}", weight="bold", size="3"),
             spacing="0",
             color_scheme=rx.cond(txn.type == "Expense", "red", "green"),
         ),
@@ -55,7 +56,13 @@ def dashboard_content() -> rx.Component:
         page_header("Dashboard", "An overview of your financial status."),
         # Top Stats Row
         rx.grid(
-            stat_card("Net Worth", f"${DashboardState.net_worth}", "Total Assets - Liabilities", "wallet", "blue"),
+            stat_card(
+                "Net Worth",
+                f"{SettingsState.currency}{DashboardState.net_worth}",
+                "Total Assets - Liabilities",
+                "wallet",
+                "blue",
+            ),
             stat_card(
                 "Active Subs",
                 f"{SubscriptionState.active_subscription.length()}",

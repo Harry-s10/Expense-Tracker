@@ -2,6 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import TransactionType, TransactionView
 from expense_tracker.state import TransactionState
+from expense_tracker.state.settings_state import SettingsState
 from expense_tracker.ui.components.form_dialog import form_dialog
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.components.primary_button import primary_button
@@ -54,7 +55,7 @@ def transaction_dialog() -> rx.Component:
                 rx.grid(
                     rx.box(
                         rx.text(
-                            "Amount ($)",
+                            f"Amount ({SettingsState.currency})",
                             class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                         ),
                         rx.input(
@@ -246,7 +247,10 @@ def transaction_table_row(txn: TransactionView) -> rx.Component:
         rx.table.cell(
             rx.cond(
                 txn.type == TransactionType.EXPENSE.value,
-                rx.text(f"${txn.amount:,.2f}", class_name="font-semibold text-red-600 dark:text-red-400"),
+                rx.text(
+                    f"{SettingsState.currency}{txn.amount:,.2f}",
+                    class_name="font-semibold text-red-600 dark:text-red-400",
+                ),
                 rx.text("-", class_name="text-slate-300 dark:text-slate-600"),
             ),
             class_name="px-3 py-3 text-right",
@@ -255,7 +259,10 @@ def transaction_table_row(txn: TransactionView) -> rx.Component:
         rx.table.cell(
             rx.cond(
                 txn.type != TransactionType.EXPENSE.value,
-                rx.text(f"${txn.amount:,.2f}", class_name="font-semibold text-green-600 dark:text-green-400"),
+                rx.text(
+                    f"{SettingsState.currency}{txn.amount:,.2f}",
+                    class_name="font-semibold text-green-600 dark:text-green-400",
+                ),
                 rx.text("-", class_name="text-slate-300 dark:text-slate-600"),
             ),
             class_name="px-3 py-3 text-right",

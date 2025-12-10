@@ -1,6 +1,5 @@
 import reflex as rx
 
-from expense_tracker.core import CURRENCIES
 from expense_tracker.state import SettingsState
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.layout.layout import base_layout
@@ -47,7 +46,12 @@ def settings_content() -> rx.Component:
                                 class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg outline-none text-slate-700 dark:text-slate-300"
                             ),
                             rx.select.content(
-                                rx.select.group(rx.foreach(CURRENCIES, lambda c: rx.select.item(c, value=c))),
+                                rx.select.group(
+                                    rx.foreach(
+                                        SettingsState.currencies_items,
+                                        lambda c: rx.select.item(f"{c.name} ({c.symbol})", value=c.symbol),
+                                    )
+                                ),
                                 class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
                             ),
                             value=SettingsState.currency,
@@ -95,7 +99,8 @@ def settings_content() -> rx.Component:
                         rx.icon("printer", size=18, class_name="mr-2"),
                         "Generate PDF Report",
                         on_click=SettingsState.generate_report_placeholder,
-                        class_name="flex items-center px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded-lg shadow-sm transition-colors",
+                        color_scheme="purple",
+                        variant="soft",
                     ),
                     gap="4",
                     class_name="flex-wrap gap-6",

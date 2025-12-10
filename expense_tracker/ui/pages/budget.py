@@ -2,6 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import Budget
 from expense_tracker.state import BudgetState
+from expense_tracker.state.settings_state import SettingsState
 from expense_tracker.ui.components.form_dialog import form_dialog
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.components.primary_button import primary_button
@@ -30,7 +31,7 @@ def budget_dialog() -> rx.Component:
             ),
             rx.box(
                 rx.text(
-                    "Limit Amount ($)",
+                    f"Limit Amount ({SettingsState.currency})",
                     class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                 ),
                 rx.input(
@@ -111,12 +112,15 @@ def budget_card(budget: Budget) -> rx.Component:
             rx.flex(
                 rx.box(
                     rx.text("Spent", class_name="text-xs text-slate-500 dark:text-slate-400 mb-0.5"),
-                    rx.text(f"${budget.spent}", class_name=f"text-xl font-bold {text_color}"),
+                    rx.text(f"{SettingsState.currency}{budget.spent}", class_name=f"text-xl font-bold {text_color}"),
                 ),
                 rx.spacer(),
                 rx.box(
                     rx.text("Limit", class_name="text-xs text-slate-500 dark:text-slate-400 mb-0.5 text-right"),
-                    rx.text(f"${budget.limit}", class_name="text-xl font-bold text-slate-700 dark:text-slate-200"),
+                    rx.text(
+                        f"{SettingsState.currency}{budget.limit}",
+                        class_name="text-xl font-bold text-slate-700 dark:text-slate-200",
+                    ),
                 ),
                 class_name="w-full items-end mb-3",
             ),
@@ -135,7 +139,10 @@ def budget_card(budget: Budget) -> rx.Component:
                 rx.flex(
                     rx.text(f"{pct:.1f}% Used", class_name=f"text-xs font-medium mt-1.5 {text_color}"),
                     rx.spacer(),
-                    rx.text(f"${budget.limit - budget.spent:.2f} left", class_name="text-xs text-slate-400 mt-1.5"),
+                    rx.text(
+                        f"{SettingsState.currency}{budget.limit - budget.spent:.2f} left",
+                        class_name="text-xs text-slate-400 mt-1.5",
+                    ),
                     class_name="w-full",
                 ),
                 class_name="w-full",

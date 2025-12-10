@@ -2,6 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import Subscription
 from expense_tracker.state import SubscriptionState
+from expense_tracker.state.settings_state import SettingsState
 from expense_tracker.ui.components.form_dialog import form_dialog
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.components.primary_button import primary_button
@@ -45,7 +46,10 @@ def subscription_dialog() -> rx.Component:
                 class_name="w-full",
             ),
             rx.box(
-                rx.text("Amount ($)", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                rx.text(
+                    f"Amount ({SettingsState.currency})",
+                    class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                ),
                 rx.input(
                     placeholder="0.00",
                     value=SubscriptionState.sub_form_amount,
@@ -252,7 +256,7 @@ def subscriptions_content() -> rx.Component:
         rx.box(
             stat_card(
                 "Monthly Costs",
-                f"{SubscriptionState.total_monthly_amount}",
+                f"{SettingsState.currency}{SubscriptionState.total_monthly_amount}",
                 "",  # TODO: Add how much is paid in current month
                 "wallet",
                 "blue",

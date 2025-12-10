@@ -7,6 +7,13 @@ from pydantic import BaseModel
 from expense_tracker.models import Account, Budget, Category, Liability, Subscription, Transaction
 
 
+class CurrencyItem(BaseModel):
+    """A currency item."""
+
+    name: str
+    symbol: str
+
+
 class MenuItem(BaseModel):
     """A sidebar menu item."""
 
@@ -17,6 +24,14 @@ class MenuItem(BaseModel):
 
 class SettingsState(rx.State):
     """State for managing application settings."""
+
+    currencies_items: list[CurrencyItem] = [
+        CurrencyItem(name="INR", symbol="₹"),
+        CurrencyItem(name="USD", symbol="$"),
+        CurrencyItem(name="EUR", symbol="€"),
+        CurrencyItem(name="GBP", symbol="£"),
+        CurrencyItem(name="JPY", symbol="¥"),
+    ]
 
     dashboard_menu: list[MenuItem] = [
         MenuItem(name="Overview", icon="layout-dashboard", path="/"),
@@ -41,13 +56,14 @@ class SettingsState(rx.State):
 
     # User Preferences
     currency: str = rx.LocalStorage(name="currency")
+    accent_color: str = rx.LocalStorage(name="accent_color")
 
     # Export/Import State
     is_exporting: bool = False
 
     def on_load(self):
         if self.currency is None:
-            self.currency = "USD ($)"
+            self.currency = self.currencies_items[0].symbol
 
     def export_data(self, model_name: str):
         """
@@ -104,3 +120,6 @@ class SettingsState(rx.State):
         """DANGER: Clears all tables."""
         # Add confirmation logic in UI before calling this
         return rx.toast.error("Reset functionality disabled for safety in demo.")
+
+    def set_currency(self, value: str):
+        self.currency = value

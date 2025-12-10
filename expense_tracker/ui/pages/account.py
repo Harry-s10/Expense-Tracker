@@ -2,6 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import Account, AccountType
 from expense_tracker.state import AccountState
+from expense_tracker.state.settings_state import SettingsState
 from expense_tracker.ui.components.form_dialog import form_dialog
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.components.primary_button import primary_button
@@ -60,7 +61,7 @@ def account_dialog() -> rx.Component:
                 ),
                 rx.box(
                     rx.text(
-                        "Current Balance ($)",
+                        f"Current Balance ({SettingsState.currency})",
                         class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                     ),
                     rx.input(
@@ -152,10 +153,16 @@ def account_table_row(account: Account) -> rx.Component:
         rx.table.cell(
             rx.cond(
                 monthly_val > 0,
-                rx.text(f"+${monthly_val:,.2f}", class_name="font-semibold text-green-600 dark:text-green-400"),
+                rx.text(
+                    f"+{SettingsState.currency}{monthly_val:,.2f}",
+                    class_name="font-semibold text-green-600 dark:text-green-400",
+                ),
                 rx.cond(
                     monthly_val < 0,
-                    rx.text(f"-${abs(monthly_val):,.2f}", class_name="font-semibold text-red-600 dark:text-red-400"),
+                    rx.text(
+                        f"-{SettingsState.currency}{abs(monthly_val):,.2f}",
+                        class_name="font-semibold text-red-600 dark:text-red-400",
+                    ),
                     rx.text("-", class_name="text-slate-400"),
                 ),
             ),
@@ -163,7 +170,10 @@ def account_table_row(account: Account) -> rx.Component:
         ),
         rx.table.cell(
             rx.flex(
-                rx.text(f"${account.balance:,.2f}", class_name="font-semibold text-slate-700 dark:text-slate-200"),
+                rx.text(
+                    f"{SettingsState.currency}{account.balance:,.2f}",
+                    class_name="font-semibold text-slate-700 dark:text-slate-200",
+                ),
                 rx.cond(
                     ~account.include_in_net_worth,
                     rx.tooltip(
@@ -253,9 +263,19 @@ def account_context():
         # Stats Cards
         rx.grid(
             stat_card(
-                "Total Liquidity", f"${AccountState.total_balance:,.2f}", "Sum of all accounts", "wallet", "teal"
+                "Total Liquidity",
+                f"{SettingsState.currency}{AccountState.total_balance:,.2f}",
+                "Sum of all accounts",
+                "wallet",
+                "teal",
             ),
-            stat_card("Net Worth", f"${AccountState.net_worth:,.2f}", "Assets - Liabilities", "trending-up", "blue"),
+            stat_card(
+                "Net Worth",
+                f"{SettingsState.currency}{AccountState.net_worth:,.2f}",
+                "Assets - Liabilities",
+                "trending-up",
+                "blue",
+            ),
             stat_card("Total Accounts", f"{AccountState.accounts.length()}", "Active Sources", "landmark", "purple"),
             columns="1 md:3",
             gap="6",
