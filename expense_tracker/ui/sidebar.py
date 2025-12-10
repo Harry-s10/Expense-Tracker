@@ -1,6 +1,6 @@
 import reflex as rx
 
-from expense_tracker.state import AccountState
+from expense_tracker.state import DashboardState
 
 
 def sidebar_item(text: str, icon: str, url: str) -> rx.Component:
@@ -53,11 +53,11 @@ def sidebar() -> rx.Component:
         rx.flex(
             rx.vstack(
                 sidebar_section_title("DASHBOARD"),
-                rx.foreach(AccountState.dashboard_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(DashboardState.dashboard_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 sidebar_section_title("PLANNING"),
-                rx.foreach(AccountState.planning_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(DashboardState.planning_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 sidebar_section_title("SYSTEM"),
-                rx.foreach(AccountState.system_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(DashboardState.system_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 class_name="w-full space-y-0.5",
             ),
             class_name="flex-1 overflow-y-auto px-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700",
