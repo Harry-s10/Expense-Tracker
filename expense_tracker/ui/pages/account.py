@@ -81,6 +81,31 @@ def account_dialog() -> rx.Component:
                     spacing="4",
                     class_name="w-full",
                 ),
+                # Checkboxes
+                rx.flex(
+                    rx.checkbox(
+                        checked=AccountState.form_include_net_worth,
+                        on_change=AccountState.set_form_include_net_worth,
+                        class_name="mr-2",
+                        color_scheme="teal",
+                    ),
+                    rx.text(
+                        "Include in Net Worth", class_name="text-sm font-medium text-slate-700 dark:text-slate-300"
+                    ),
+                    class_name="items-center mt-2 w-full px-1",
+                ),
+                rx.flex(
+                    rx.checkbox(
+                        checked=AccountState.form_is_primary,
+                        on_change=AccountState.set_form_is_primary,
+                        class_name="mr-2",
+                        color_scheme="teal",
+                    ),
+                    rx.text(
+                        "Mark as Primary Account", class_name="text-sm font-medium text-slate-700 dark:text-slate-300"
+                    ),
+                    class_name="items-center w-full px-1",
+                ),
                 spacing="4",
                 class_name="w-full",
             ),
@@ -117,7 +142,20 @@ def account_table_row(account: Account) -> rx.Component:
                     class_name="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-900/20 mr-3",
                 ),
                 rx.box(
-                    rx.text(account.name, class_name="font-medium text-slate-900 dark:text-white"),
+                    rx.flex(
+                        rx.text(account.name, class_name="font-medium text-slate-900 dark:text-white"),
+                        rx.cond(
+                            account.is_primary,
+                            rx.badge(
+                                "Primary",
+                                variant="solid",
+                                color_scheme="teal",
+                                size="1",
+                                class_name="ml-2 py-0.5 px-1.5 text-[10px] uppercase rounded-full",
+                            ),
+                        ),
+                        align="center",
+                    ),
                     class_name="flex flex-col justify-center",
                 ),
                 class_name="flex items-center",
@@ -235,5 +273,5 @@ def account_context():
         # Modals
         account_dialog(),
         class_name="w-full max-w-screen-xl mx-auto pb-20",
-        on_mount=AccountState.fetch_data,
+        on_mount=AccountState.load,
     )
