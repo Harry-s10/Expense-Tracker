@@ -2,7 +2,8 @@ import reflex as rx
 
 from expense_tracker.core import CURRENCIES, THEMES
 from expense_tracker.state import SettingsState
-from expense_tracker.ui.layout import base_layout
+from expense_tracker.ui.components.page_header import page_header
+from expense_tracker.ui.layout.layout import base_layout
 
 
 def settings_section(title: str, description: str, children: list[rx.Component]) -> rx.Component:
@@ -57,14 +58,7 @@ def data_export_button(icon: str, label: str, model_name: str) -> rx.Component:
 def settings_content() -> rx.Component:
     return rx.box(
         # Page Header
-        rx.box(
-            rx.heading("Settings", class_name="text-3xl font-bold text-slate-900 dark:text-white tracking-tight"),
-            rx.text(
-                "Customize your experience and manage data.",
-                class_name="text-sm text-slate-500 dark:text-slate-400 mt-1",
-            ),
-            class_name="mb-8",
-        ),
+        page_header("Settings", "Customize your experience and manage data."),
         # 1. Appearance & Preferences
         settings_section(
             "Appearance & Preferences",

@@ -2,7 +2,10 @@ import reflex as rx
 
 from expense_tracker.models import Budget
 from expense_tracker.state import BudgetState
-from expense_tracker.ui.layout import base_layout
+from expense_tracker.ui.components.form_dialog import form_dialog
+from expense_tracker.ui.components.page_header import page_header
+from expense_tracker.ui.components.primary_button import primary_button
+from expense_tracker.ui.layout.layout import base_layout
 
 
 def budget_page() -> rx.Component:
@@ -10,77 +13,53 @@ def budget_page() -> rx.Component:
 
 
 def budget_dialog() -> rx.Component:
-    return rx.dialog.root(
-        rx.dialog.content(
-            rx.dialog.title(
-                rx.cond(BudgetState.budget_form_id == 0, "Create Budget", "Edit Budget"),
-                class_name="text-xl font-bold text-slate-900 dark:text-white mb-1",
-            ),
-            rx.dialog.description(
-                "Set spending limits to stay on track.", class_name="text-sm text-slate-500 dark:text-slate-400 mb-6"
-            ),
-            rx.vstack(
-                rx.box(
-                    rx.text(
-                        "Budget Name", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                    ),
-                    # Text Input (Decoupled from Categories as requested)
-                    rx.input(
-                        placeholder="e.g. Groceries, Travel, Monthly Expenses",
-                        value=BudgetState.budget_form_name,
-                        on_change=BudgetState.set_budget_form_name,
-                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors",
-                    ),
-                    class_name="w-full",
+    return form_dialog(
+        title="Budget",
+        description="Set spending limits to stay on track.",
+        form_content=rx.vstack(
+            rx.box(
+                rx.text("Budget Name", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                # Text Input (Decoupled from Categories as requested)
+                rx.input(
+                    placeholder="e.g. Groceries, Travel, Monthly Expenses",
+                    value=BudgetState.budget_form_name,
+                    on_change=BudgetState.set_budget_form_name,
+                    class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors",
                 ),
-                rx.box(
-                    rx.text(
-                        "Limit Amount ($)",
-                        class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                    ),
-                    rx.input(
-                        placeholder="e.g. 500.00",
-                        value=BudgetState.budget_form_limit,
-                        on_change=BudgetState.set_budget_form_limit,
-                        type="number",
-                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors",
-                    ),
-                    class_name="w-full",
-                ),
-                rx.box(
-                    rx.text("Period", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
-                    rx.select(
-                        ["Monthly", "Weekly", "Yearly"],
-                        value=BudgetState.budget_form_period,
-                        on_change=BudgetState.set_budget_form_period,
-                        class_name="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none p-2",
-                    ),
-                    class_name="w-full",
-                ),
-                spacing="4",
                 class_name="w-full",
             ),
-            rx.flex(
-                rx.dialog.close(
-                    rx.button(
-                        "Cancel",
-                        type="button",
-                        on_click=BudgetState.toggle_budget_dialog,
-                        class_name="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600 dark:hover:bg-slate-700 transition-colors",
-                    ),
+            rx.box(
+                rx.text(
+                    "Limit Amount ($)",
+                    class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                 ),
-                rx.button(
-                    "Save Budget",
-                    on_click=BudgetState.save_budget,
-                    class_name="ml-3 px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm hover:shadow focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all",
+                rx.input(
+                    placeholder="e.g. 500.00",
+                    value=BudgetState.budget_form_limit,
+                    on_change=BudgetState.set_budget_form_limit,
+                    type="number",
+                    class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-colors",
                 ),
-                justify="end",
-                class_name="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800",
+                class_name="w-full",
             ),
-            class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-md w-full border border-slate-100 dark:border-slate-800",
+            rx.box(
+                rx.text("Period", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                rx.select(
+                    ["Monthly", "Weekly", "Yearly"],
+                    value=BudgetState.budget_form_period,
+                    on_change=BudgetState.set_budget_form_period,
+                    class_name="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none p-2",
+                ),
+                class_name="w-full",
+            ),
+            spacing="4",
+            class_name="w-full",
         ),
-        open=BudgetState.is_budget_dialog_open,
-        on_open_change=BudgetState.set_is_budget_dialog_open,
+        save_handler=BudgetState.save_budget,
+        close_handler=BudgetState.toggle_budget_dialog,
+        is_open=BudgetState.is_budget_dialog_open,
+        set_is_open=BudgetState.set_is_budget_dialog_open,
+        is_editing=BudgetState.budget_form_id != 0,
     )
 
 
@@ -172,18 +151,8 @@ def budget_content() -> rx.Component:
     return rx.box(
         # Page Header
         rx.flex(
-            rx.box(
-                rx.heading("Budgets", class_name="text-3xl font-bold text-slate-900 dark:text-white tracking-tight"),
-                rx.text(
-                    "Track your spending against limits.", class_name="text-sm text-slate-500 dark:text-slate-400 mt-1"
-                ),
-            ),
-            rx.button(
-                rx.icon("plus", size=18, class_name="mr-2"),
-                "Set New Budget",
-                on_click=BudgetState.open_add_budget_dialog,
-                class_name="inline-flex items-center px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all hover:shadow-md active:scale-95",
-            ),
+            page_header("Budgets", "Track your spending against limits."),
+            primary_button("Set New Budget", on_click=BudgetState.open_add_budget_dialog),
             class_name="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8",
         ),
         # Grid Layout

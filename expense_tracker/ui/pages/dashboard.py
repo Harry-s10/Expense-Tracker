@@ -3,8 +3,9 @@ import reflex as rx
 from expense_tracker.models import Transaction
 from expense_tracker.state.dashboard_state import DashboardState
 from expense_tracker.state.subscription_state import SubscriptionState
-from expense_tracker.ui.layout import base_layout
-from expense_tracker.ui.stat_card import stat_card
+from expense_tracker.ui.components.page_header import page_header
+from expense_tracker.ui.layout.layout import base_layout
+from expense_tracker.ui.layout.stat_card import stat_card
 
 
 def transaction_item(txn: Transaction):
@@ -51,7 +52,7 @@ def transaction_item(txn: Transaction):
 
 def dashboard_content() -> rx.Component:
     return rx.vstack(
-        rx.heading("Dashboard", size="8", weight="bold", margin_bottom="2"),
+        page_header("Dashboard", "An overview of your financial status."),
         # Top Stats Row
         rx.grid(
             stat_card("Net Worth", f"${DashboardState.net_worth}", "Total Assets - Liabilities", "wallet", "blue"),

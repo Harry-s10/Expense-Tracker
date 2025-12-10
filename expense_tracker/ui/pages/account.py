@@ -2,8 +2,11 @@ import reflex as rx
 
 from expense_tracker.models import Account, AccountType
 from expense_tracker.state import AccountState
-from expense_tracker.ui.layout import base_layout
-from expense_tracker.ui.stat_card import stat_card
+from expense_tracker.ui.components.form_dialog import form_dialog
+from expense_tracker.ui.components.page_header import page_header
+from expense_tracker.ui.components.primary_button import primary_button
+from expense_tracker.ui.layout.layout import base_layout
+from expense_tracker.ui.layout.stat_card import stat_card
 
 
 def account_page() -> rx.Component:
@@ -23,113 +26,84 @@ def get_account_icon(type_name: str):
 
 def account_dialog() -> rx.Component:
     ACCOUNT_TYPE = [account.value for account in AccountType]
-    return rx.dialog.root(
-        rx.dialog.content(
-            rx.dialog.title(
-                rx.cond(AccountState.is_editing, "Edit Account", "Add New Account"),
-                class_name="text-xl font-bold text-slate-900 dark:text-white mb-1",
+    return form_dialog(
+        title="Account",
+        description="Track a new bank account, wallet, or investment source.",
+        form_content=rx.vstack(
+            rx.box(
+                rx.text("Account Name", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                rx.input(
+                    placeholder="e.g. Chase Sapphire, Petty Cash",
+                    value=AccountState.form_name,
+                    on_change=AccountState.set_form_name,
+                    class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                ),
+                class_name="w-full",
             ),
-            rx.dialog.description(
-                "Track a new bank account, wallet, or investment source.",
-                class_name="text-sm text-slate-500 dark:text-slate-400 mb-6",
-            ),
-            rx.vstack(
+            rx.grid(
                 rx.box(
                     rx.text(
-                        "Account Name", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                        "Account Type",
+                        class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                    ),
+                    rx.select.root(
+                        rx.select.trigger(
+                            class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300"
+                        ),
+                        rx.select.content(
+                            rx.select.group(rx.foreach(ACCOUNT_TYPE, lambda t: rx.select.item(t, value=t))),
+                            class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                        ),
+                        value=AccountState.form_type,
+                        on_change=AccountState.set_form_type,
+                    ),
+                ),
+                rx.box(
+                    rx.text(
+                        "Current Balance ($)",
+                        class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                     ),
                     rx.input(
-                        placeholder="e.g. Chase Sapphire, Petty Cash",
-                        value=AccountState.form_name,
-                        on_change=AccountState.set_form_name,
+                        placeholder="0.00",
+                        value=AccountState.form_balance,
+                        on_change=AccountState.set_form_balance,
+                        type="number",
                         class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
                     ),
-                    class_name="w-full",
                 ),
-                rx.grid(
-                    rx.box(
-                        rx.text(
-                            "Account Type",
-                            class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                        ),
-                        rx.select.root(
-                            rx.select.trigger(
-                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300"
-                            ),
-                            rx.select.content(
-                                rx.select.group(rx.foreach(ACCOUNT_TYPE, lambda t: rx.select.item(t, value=t))),
-                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                            ),
-                            value=AccountState.form_type,
-                            on_change=AccountState.set_form_type,
-                        ),
-                    ),
-                    rx.box(
-                        rx.text(
-                            "Current Balance ($)",
-                            class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                        ),
-                        rx.input(
-                            placeholder="0.00",
-                            value=AccountState.form_balance,
-                            on_change=AccountState.set_form_balance,
-                            type="number",
-                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
-                        ),
-                    ),
-                    columns="2",
-                    spacing="4",
-                    class_name="w-full",
-                ),
-                # Checkboxes
-                rx.flex(
-                    rx.checkbox(
-                        checked=AccountState.form_include_net_worth,
-                        on_change=AccountState.set_form_include_net_worth,
-                        class_name="mr-2",
-                        color_scheme="teal",
-                    ),
-                    rx.text(
-                        "Include in Net Worth", class_name="text-sm font-medium text-slate-700 dark:text-slate-300"
-                    ),
-                    class_name="items-center mt-2 w-full px-1",
-                ),
-                rx.flex(
-                    rx.checkbox(
-                        checked=AccountState.form_is_primary,
-                        on_change=AccountState.set_form_is_primary,
-                        class_name="mr-2",
-                        color_scheme="teal",
-                    ),
-                    rx.text(
-                        "Mark as Primary Account", class_name="text-sm font-medium text-slate-700 dark:text-slate-300"
-                    ),
-                    class_name="items-center w-full px-1",
-                ),
+                columns="2",
                 spacing="4",
                 class_name="w-full",
             ),
+            # Checkboxes
             rx.flex(
-                rx.dialog.close(
-                    rx.button(
-                        "Cancel",
-                        type="button",
-                        on_click=AccountState.close_dialog,
-                        class_name="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600 dark:hover:bg-slate-700 transition-colors",
-                    ),
+                rx.checkbox(
+                    checked=AccountState.form_include_net_worth,
+                    on_change=AccountState.set_form_include_net_worth,
+                    class_name="mr-2",
+                    color_scheme="teal",
                 ),
-                rx.button(
-                    "Save Account",
-                    on_click=AccountState.save_account,
-                    class_name="ml-3 px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm transition-all",
-                ),
-                justify="end",
-                class_name="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800",
+                rx.text("Include in Net Worth", class_name="text-sm font-medium text-slate-700 dark:text-slate-300"),
+                class_name="items-center mt-2 w-full px-1",
             ),
-            class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-md w-full border border-slate-100 dark:border-slate-800",
+            rx.flex(
+                rx.checkbox(
+                    checked=AccountState.form_is_primary,
+                    on_change=AccountState.set_form_is_primary,
+                    class_name="mr-2",
+                    color_scheme="teal",
+                ),
+                rx.text("Mark as Primary Account", class_name="text-sm font-medium text-slate-700 dark:text-slate-300"),
+                class_name="items-center w-full px-1",
+            ),
+            spacing="4",
+            class_name="w-full",
         ),
-        open=AccountState.is_dialog_open,
-        on_open_change=AccountState.set_is_dialog_open,
+        save_handler=AccountState.save_account,
+        close_handler=AccountState.close_dialog,
+        is_open=AccountState.is_dialog_open,
+        set_is_open=AccountState.set_is_dialog_open,
+        is_editing=AccountState.is_editing,
     )
 
 
@@ -272,21 +246,8 @@ def account_context():
     return rx.box(
         # Header
         rx.flex(
-            rx.box(
-                rx.heading(
-                    "Account Management", class_name="text-3xl font-bold text-slate-900 dark:text-white tracking-tight"
-                ),
-                rx.text(
-                    "View and manage your funding sources.",
-                    class_name="text-sm text-slate-500 dark:text-slate-400 mt-1",
-                ),
-            ),
-            rx.button(
-                rx.icon("plus", size=18, class_name="mr-2"),
-                "Add Account",
-                on_click=AccountState.open_add_dialog,
-                class_name="inline-flex items-center px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all hover:shadow-md active:scale-95",
-            ),
+            page_header("Account Management", "View and manage your funding sources."),
+            primary_button("Add Account", on_click=AccountState.open_add_dialog),
             class_name="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8",
         ),
         # Stats Cards

@@ -1,6 +1,6 @@
 import reflex as rx
 
-from expense_tracker.state import DashboardState
+from expense_tracker.state import SettingsState
 
 
 def sidebar_item(text: str, icon: str, url: str) -> rx.Component:
@@ -53,11 +53,11 @@ def sidebar() -> rx.Component:
         rx.flex(
             rx.vstack(
                 sidebar_section_title("DASHBOARD"),
-                rx.foreach(DashboardState.dashboard_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(SettingsState.dashboard_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 sidebar_section_title("PLANNING"),
-                rx.foreach(DashboardState.planning_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(SettingsState.planning_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 sidebar_section_title("SYSTEM"),
-                rx.foreach(DashboardState.system_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(SettingsState.system_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 class_name="w-full space-y-0.5",
             ),
             class_name="flex-1 overflow-y-auto px-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700",
@@ -77,9 +77,12 @@ def sidebar() -> rx.Component:
             # User Profile
             rx.flex(
                 rx.avatar(
-                    fallback="US", size="2", radius="full", class_name="border border-slate-200 dark:border-slate-700"
+                    fallback=SettingsState.user_inital,
+                    size="2",
+                    radius="full",
+                    class_name="border border-slate-200 dark:border-slate-700",
                 ),
-                rx.text("User Name", class_name="text-sm font-semibold text-slate-800 dark:text-white"),
+                rx.text(SettingsState.user_name, class_name="text-sm font-semibold text-slate-800 dark:text-white"),
                 class_name="flex items-center gap-3 pt-4 border-t border-slate-200 dark:border-slate-800",
             ),
             direction="column",

@@ -2,7 +2,10 @@ import reflex as rx
 
 from expense_tracker.models import TransactionType, TransactionView
 from expense_tracker.state import TransactionState
-from expense_tracker.ui.layout import base_layout
+from expense_tracker.ui.components.form_dialog import form_dialog
+from expense_tracker.ui.components.page_header import page_header
+from expense_tracker.ui.components.primary_button import primary_button
+from expense_tracker.ui.layout.layout import base_layout
 
 
 def transaction_page() -> rx.Component:
@@ -10,209 +13,184 @@ def transaction_page() -> rx.Component:
 
 
 def transaction_dialog() -> rx.Component:
-    return rx.dialog.root(
-        rx.dialog.content(
-            rx.dialog.title(
-                rx.cond(TransactionState.is_editing, "Edit Transaction", "New Transaction"),
-                class_name="text-xl font-bold text-slate-900 dark:text-white mb-1",
-            ),
-            rx.dialog.description(
-                "Record income, expenses, or transfers.",
-                class_name="text-sm text-slate-500 dark:text-slate-400 mb-6",
-            ),
-            rx.scroll_area(
-                rx.vstack(
+    return form_dialog(
+        title="Transaction",
+        description="Record income, expenses, or transfers.",
+        form_content=rx.scroll_area(
+            rx.vstack(
+                rx.box(
+                    rx.text(
+                        "Transaction Type",
+                        class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                    ),
+                    rx.select.root(
+                        rx.select.trigger(
+                            class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300"
+                        ),
+                        rx.select.content(
+                            rx.select.group(
+                                rx.foreach([t.value for t in TransactionType], lambda t: rx.select.item(t, value=t))
+                            ),
+                            class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                        ),
+                        value=TransactionState.form_type,
+                        on_change=TransactionState.set_form_type,
+                    ),
+                    class_name="w-full",
+                ),
+                rx.box(
+                    rx.text(
+                        "Description",
+                        class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                    ),
+                    rx.input(
+                        placeholder="e.g. Grocery Run, Salary",
+                        value=TransactionState.form_name,
+                        on_change=TransactionState.set_form_name,
+                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                    ),
+                    class_name="w-full",
+                ),
+                rx.grid(
                     rx.box(
                         rx.text(
-                            "Transaction Type",
+                            "Amount ($)",
+                            class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                        ),
+                        rx.input(
+                            placeholder="0.00",
+                            value=TransactionState.form_amount,
+                            on_change=TransactionState.set_form_amount,
+                            type="number",
+                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                        ),
+                    ),
+                    rx.box(
+                        rx.text("Date", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                        rx.input(
+                            type="date",
+                            value=TransactionState.form_date,
+                            on_change=TransactionState.set_form_date,
+                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                        ),
+                    ),
+                    columns="2",
+                    spacing="4",
+                    class_name="w-full",
+                ),
+                # Accounts Section
+                rx.grid(
+                    rx.box(
+                        rx.text(
+                            "Source Account",
                             class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                         ),
                         rx.select.root(
                             rx.select.trigger(
-                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300"
+                                placeholder="Select Source",
+                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
                             ),
                             rx.select.content(
                                 rx.select.group(
-                                    rx.foreach([t.value for t in TransactionType], lambda t: rx.select.item(t, value=t))
+                                    rx.foreach(
+                                        TransactionState.accounts,
+                                        lambda a: rx.select.item(a.name, value=a.id.to_string()),
+                                    )
                                 ),
                                 class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
                             ),
-                            value=TransactionState.form_type,
-                            on_change=TransactionState.set_form_type,
+                            value=TransactionState.form_source_account_id,
+                            on_change=TransactionState.set_form_source_account_id,
                         ),
-                        class_name="w-full",
                     ),
                     rx.box(
                         rx.text(
-                            "Description",
+                            "Destination Account",
                             class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                         ),
-                        rx.input(
-                            placeholder="e.g. Grocery Run, Salary",
-                            value=TransactionState.form_name,
-                            on_change=TransactionState.set_form_name,
-                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                        rx.select.root(
+                            rx.select.trigger(
+                                placeholder="Select Destination",
+                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
+                            ),
+                            rx.select.content(
+                                rx.select.group(
+                                    rx.foreach(
+                                        TransactionState.accounts,
+                                        lambda a: rx.select.item(a.name, value=a.id.to_string()),
+                                    )
+                                ),
+                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                            ),
+                            value=TransactionState.form_destination_account_id,
+                            on_change=TransactionState.set_form_destination_account_id,
                         ),
-                        class_name="w-full",
                     ),
-                    rx.grid(
-                        rx.box(
-                            rx.text(
-                                "Amount ($)",
-                                class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                            ),
-                            rx.input(
-                                placeholder="0.00",
-                                value=TransactionState.form_amount,
-                                on_change=TransactionState.set_form_amount,
-                                type="number",
-                                class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
-                            ),
-                        ),
-                        rx.box(
-                            rx.text(
-                                "Date", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                            ),
-                            rx.input(
-                                type="date",
-                                value=TransactionState.form_date,
-                                on_change=TransactionState.set_form_date,
-                                class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
-                            ),
-                        ),
-                        columns="2",
-                        spacing="4",
-                        class_name="w-full",
-                    ),
-                    # Accounts Section
-                    rx.grid(
-                        rx.box(
-                            rx.text(
-                                "Source Account",
-                                class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                            ),
-                            rx.select.root(
-                                rx.select.trigger(
-                                    placeholder="Select Source",
-                                    class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
-                                ),
-                                rx.select.content(
-                                    rx.select.group(
-                                        rx.foreach(
-                                            TransactionState.accounts,
-                                            lambda a: rx.select.item(a.name, value=a.id.to_string()),
-                                        )
-                                    ),
-                                    class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                                ),
-                                value=TransactionState.form_source_account_id,
-                                on_change=TransactionState.set_form_source_account_id,
-                            ),
-                        ),
-                        rx.box(
-                            rx.text(
-                                "Destination Account",
-                                class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                            ),
-                            rx.select.root(
-                                rx.select.trigger(
-                                    placeholder="Select Destination",
-                                    class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
-                                ),
-                                rx.select.content(
-                                    rx.select.group(
-                                        rx.foreach(
-                                            TransactionState.accounts,
-                                            lambda a: rx.select.item(a.name, value=a.id.to_string()),
-                                        )
-                                    ),
-                                    class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                                ),
-                                value=TransactionState.form_destination_account_id,
-                                on_change=TransactionState.set_form_destination_account_id,
-                            ),
-                        ),
-                        columns="2",
-                        spacing="4",
-                        class_name="w-full",
-                    ),
-                    # Classification Section
-                    rx.grid(
-                        rx.box(
-                            rx.text(
-                                "Category",
-                                class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                            ),
-                            rx.select.root(
-                                rx.select.trigger(
-                                    placeholder="Select Category",
-                                    class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
-                                ),
-                                rx.select.content(
-                                    rx.select.group(
-                                        rx.foreach(
-                                            TransactionState.categories,
-                                            lambda c: rx.select.item(c.name, value=c.id.to_string()),
-                                        )
-                                    ),
-                                    class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                                ),
-                                value=TransactionState.form_category_id,
-                                on_change=TransactionState.set_form_category_id,
-                            ),
-                        ),
-                        rx.box(
-                            rx.text(
-                                "Budget", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                            ),
-                            rx.select.root(
-                                rx.select.trigger(
-                                    placeholder="Select Budget",
-                                    class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
-                                ),
-                                rx.select.content(
-                                    rx.select.group(
-                                        rx.foreach(
-                                            TransactionState.budgets,
-                                            lambda b: rx.select.item(b.name, value=b.id.to_string()),
-                                        )
-                                    ),
-                                    class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                                ),
-                                value=TransactionState.form_budget_id,
-                                on_change=TransactionState.set_form_budget_id,
-                            ),
-                        ),
-                        columns="2",
-                        spacing="4",
-                        class_name="w-full",
-                    ),
+                    columns="2",
                     spacing="4",
                     class_name="w-full",
                 ),
-                class_name="max-h-[70vh] pr-4",
-            ),
-            rx.flex(
-                rx.dialog.close(
-                    rx.button(
-                        "Cancel",
-                        type="button",
-                        on_click=TransactionState.close_dialog,
-                        class_name="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600 dark:hover:bg-slate-700 transition-colors",
+                # Classification Section
+                rx.grid(
+                    rx.box(
+                        rx.text(
+                            "Category",
+                            class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                        ),
+                        rx.select.root(
+                            rx.select.trigger(
+                                placeholder="Select Category",
+                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
+                            ),
+                            rx.select.content(
+                                rx.select.group(
+                                    rx.foreach(
+                                        TransactionState.categories,
+                                        lambda c: rx.select.item(c.name, value=c.id.to_string()),
+                                    )
+                                ),
+                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                            ),
+                            value=TransactionState.form_category_id,
+                            on_change=TransactionState.set_form_category_id,
+                        ),
                     ),
+                    rx.box(
+                        rx.text(
+                            "Budget", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                        ),
+                        rx.select.root(
+                            rx.select.trigger(
+                                placeholder="Select Budget",
+                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
+                            ),
+                            rx.select.content(
+                                rx.select.group(
+                                    rx.foreach(
+                                        TransactionState.budgets,
+                                        lambda b: rx.select.item(b.name, value=b.id.to_string()),
+                                    )
+                                ),
+                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                            ),
+                            value=TransactionState.form_budget_id,
+                            on_change=TransactionState.set_form_budget_id,
+                        ),
+                    ),
+                    columns="2",
+                    spacing="4",
+                    class_name="w-full",
                 ),
-                rx.button(
-                    "Save Transaction",
-                    on_click=TransactionState.save_transaction,
-                    class_name="ml-3 px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm transition-all",
-                ),
-                justify="end",
-                class_name="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800",
+                spacing="4",
+                class_name="w-full",
             ),
-            class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-lg w-full border border-slate-100 dark:border-slate-800",
+            class_name="max-h-[70vh] pr-4",
         ),
-        open=TransactionState.is_dialog_open,
-        on_open_change=TransactionState.set_is_dialog_open,
+        save_handler=TransactionState.save_transaction,
+        close_handler=TransactionState.close_dialog,
+        is_open=TransactionState.is_dialog_open,
+        set_is_open=TransactionState.set_is_dialog_open,
+        is_editing=TransactionState.is_editing,
     )
 
 
@@ -366,20 +344,8 @@ def transaction_context() -> rx.Component:
     return rx.box(
         # Header
         rx.flex(
-            rx.box(
-                rx.heading(
-                    "Transactions", class_name="text-3xl font-bold text-slate-900 dark:text-white tracking-tight"
-                ),
-                rx.text(
-                    "Track every penny going in and out.", class_name="text-sm text-slate-500 dark:text-slate-400 mt-1"
-                ),
-            ),
-            rx.button(
-                rx.icon("plus", size=18, class_name="mr-2"),
-                "Add Transaction",
-                on_click=TransactionState.open_add_dialog,
-                class_name="inline-flex items-center px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all hover:shadow-md active:scale-95",
-            ),
+            page_header("Transactions", "Track every penny going in and out."),
+            primary_button("Add Transaction", on_click=TransactionState.open_add_dialog),
             class_name="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8",
         ),
         # Main Table

@@ -2,12 +2,42 @@ import csv
 import io
 
 import reflex as rx
+from pydantic import BaseModel
 
 from expense_tracker.models import Account, Budget, Category, Liability, Subscription, Transaction
 
 
+class MenuItem(BaseModel):
+    """A sidebar menu item."""
+
+    name: str
+    icon: str
+    path: str
+
+
 class SettingsState(rx.State):
     """State for managing application settings."""
+
+    dashboard_menu: list[MenuItem] = [
+        MenuItem(name="Overview", icon="layout-dashboard", path="/"),
+        MenuItem(name="Transactions", icon="arrow-right-left", path="/transactions"),
+        MenuItem(name="Accounts", icon="landmark", path="/accounts"),
+    ]
+
+    planning_menu: list[MenuItem] = [
+        MenuItem(name="Liabilities", icon="credit-card", path="/liabilities"),
+        MenuItem(name="Subscriptions", icon="calendar-clock", path="/subscriptions"),
+        MenuItem(name="Budget", icon="piggy-bank", path="/budgets"),
+        MenuItem(name="Categories", icon="tag", path="/categories"),
+    ]
+
+    system_menu: list[MenuItem] = [
+        MenuItem(name="Settings", icon="settings", path="/settings"),
+    ]
+
+    # User details
+    user_name: str = "Harish Soren"
+    user_inital: str = "".join(i[0].upper() for i in user_name.split(" "))
 
     # User Preferences
     currency: str = "USD ($)"
