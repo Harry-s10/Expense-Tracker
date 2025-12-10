@@ -1,7 +1,11 @@
+import calendar
+from datetime import datetime
+
 import reflex as rx
 
-from expense_tracker.core import AccountService
-from expense_tracker.models import Account, AccountType
+from expense_tracker.core import AccountService, TransactionService
+from expense_tracker.models import Account, AccountType, TransactionType
+from expense_tracker.util import current_datetime
 
 
 class AccountState(rx.State):
@@ -9,7 +13,10 @@ class AccountState(rx.State):
 
     accounts: list[Account] = []
     total_balance: float = 0.0
-    net_worth: float = 0.0  # Placeholder if you want to track assets vs debts later
+    net_worth: float = 0.0
+
+    # Store monthly transaction totals: {account_id: total_amount}
+    monthly_activity: dict[int, float] = {}
 
     # Dialog State
     is_dialog_open: bool = False
@@ -21,7 +28,7 @@ class AccountState(rx.State):
     form_type: str = AccountType.BANK
     form_balance: str = ""
     form_is_primary: bool = False
-    form_include_net_worth: bool = True  # New field: Default to True
+    form_include_net_worth: bool = True
 
     def load(self):
         """Fetch all accounts and calculate totals."""
@@ -32,9 +39,52 @@ class AccountState(rx.State):
             total = sum(a.balance for a in self.accounts)
             self.total_balance = total
 
-            # Calculate Net Worth (only include accounts marked for it)
-            # Use getattr to be safe if model migration hasn't happened yet
+            # Calculate Net Worth
             self.net_worth = sum(a.balance for a in self.accounts if getattr(a, "include_in_net_worth", True))
+
+            # --- Calculate Current Month Transaction Totals per Account ---
+            now = current_datetime()
+            # Start of current month
+            start_date = datetime(now.year, now.month, 1)
+            # End of current month (last day)
+            last_day = calendar.monthrange(now.year, now.month)[1]
+            end_date = datetime(now.year, now.month, last_day, 23, 59, 59)
+
+            # Fetch transactions for this month
+            # We need to sum amounts where account is source (Expense/Transfer Out) or destination (Income/Transfer In)
+            # This logic mimics the service's balance update but purely for aggregation
+
+            # Initialize map
+            activity_map = {a.id: 0.0 for a in self.accounts}
+
+            # Query relevant transactions
+            recent_txns = TransactionService.recent_transactions(session, start_date, end_date)
+
+            for txn in recent_txns:
+                # If Expense: Source Account gets DEBIT (activity increases in magnitude or we just track volume)
+                # Let's track NET FLOW (Income - Expense) or TOTAL VOLUME?
+                # "Transaction done" usually implies total activity volume, but "Current Month" often means "Change".
+                # Let's show Net Change (Income - Expense) for clarity. Green = Net Positive, Red = Net Negative.
+
+                if txn.type == TransactionType.EXPENSE:
+                    if txn.source_account_id in activity_map:
+                        activity_map[txn.source_account_id] -= txn.amount
+
+                elif txn.type == TransactionType.INCOME:
+                    if txn.destination_account_id in activity_map:
+                        activity_map[txn.destination_account_id] += txn.amount
+
+                elif txn.type == TransactionType.TRANSFER:
+                    if txn.source_account_id in activity_map:
+                        activity_map[txn.source_account_id] -= txn.amount
+                    if txn.destination_account_id in activity_map:
+                        activity_map[txn.destination_account_id] += txn.amount
+
+            self.monthly_activity = activity_map
+
+    def get_monthly_change(self, account_id: int) -> float:
+        """Helper to safely get activity from the dict in UI."""
+        return self.monthly_activity.get(account_id, 0.0)
 
     def open_add_dialog(self):
         self.is_editing = False

@@ -134,6 +134,12 @@ def account_dialog() -> rx.Component:
 
 
 def account_table_row(account: Account) -> rx.Component:
+    """
+    Render a row.
+    Calculates monthly change using the helper method in state.
+    """
+    monthly_val = AccountState.monthly_activity[account.id]
+
     return rx.table.row(
         rx.table.cell(
             rx.flex(
@@ -168,8 +174,32 @@ def account_table_row(account: Account) -> rx.Component:
             ),
             class_name="px-3 py-3",
         ),
+        # New Column: Current Month Activity
         rx.table.cell(
-            rx.text(f"${account.balance:,.2f}", class_name="font-semibold text-slate-700 dark:text-slate-200"),
+            rx.cond(
+                monthly_val > 0,
+                rx.text(f"+${monthly_val:,.2f}", class_name="font-semibold text-green-600 dark:text-green-400 text-xs"),
+                rx.cond(
+                    monthly_val < 0,
+                    rx.text(
+                        f"-${abs(monthly_val):,.2f}", class_name="font-semibold text-red-600 dark:text-red-400 text-xs"
+                    ),
+                    rx.text("-", class_name="text-slate-400 text-xs"),
+                ),
+            ),
+            class_name="px-3 py-3",
+        ),
+        rx.table.cell(
+            rx.flex(
+                rx.text(f"${account.balance:,.2f}", class_name="font-semibold text-slate-700 dark:text-slate-200"),
+                rx.cond(
+                    ~account.include_in_net_worth,
+                    rx.tooltip(
+                        rx.icon("eye-off", size=14, class_name="ml-2 text-slate-400"), content="Excluded from Net Worth"
+                    ),
+                ),
+                align="center",
+            ),
             class_name="px-3 py-3",
         ),
         rx.table.cell(
@@ -207,6 +237,11 @@ def accounts_table_section():
                         "Type",
                         class_name="px-3 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider",
                     ),
+                    # New Header
+                    rx.table.column_header_cell(
+                        "This Month",
+                        class_name="px-3 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider",
+                    ),
                     rx.table.column_header_cell(
                         "Current Balance",
                         class_name="px-3 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider",
@@ -221,7 +256,6 @@ def accounts_table_section():
             rx.table.body(rx.foreach(AccountState.accounts, account_table_row)),
             class_name="w-full text-sm",
         ),
-        # Empty State inside table container if needed
         rx.cond(
             AccountState.accounts.length() == 0,
             rx.center(
