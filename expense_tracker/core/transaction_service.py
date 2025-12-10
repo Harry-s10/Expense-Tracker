@@ -51,6 +51,10 @@ class TransactionService:
         return session.exec(statement.offset(offset).limit(limit)).all()
 
     @staticmethod
+    def get(session: Session, t_id: int):
+        return session.get(Transaction, t_id)
+
+    @staticmethod
     def update(session: Session, transaction_id: int, **kwargs) -> Transaction:
         """
         Update a transaction.
