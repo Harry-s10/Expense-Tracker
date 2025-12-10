@@ -4,20 +4,26 @@ from expense_tracker.state import SettingsState
 
 
 def sidebar_item(text: str, icon: str, url: str) -> rx.Component:
-    """
-    A single navigation link styled with Tailwind.
-    Uses 'group' to handle hover states for icon and text simultaneously.
-    """
+    """A single navigation link styled with Tailwind."""
+    is_active = rx.State.router.page.path == url
     return rx.link(
         rx.flex(
             rx.icon(
                 icon,
                 size=18,
-                class_name="text-slate-500 group-hover:text-teal-600 dark:text-slate-400 dark:group-hover:text-teal-400 transition-colors",
+                class_name=rx.cond(
+                    is_active,
+                    "text-teal-600 dark:text-teal-400",
+                    "text-slate-500 group-hover:text-teal-600 dark:text-slate-400 dark:group-hover:text-teal-400 transition-colors",
+                ),
             ),
             rx.text(
                 text,
-                class_name="text-sm font-medium text-slate-700 group-hover:text-teal-700 dark:text-slate-300 dark:group-hover:text-teal-300 transition-colors",
+                class_name=rx.cond(
+                    is_active,
+                    "text-sm font-semibold text-teal-700 dark:text-teal-300",
+                    "text-sm font-medium text-slate-700 group-hover:text-teal-700 dark:text-slate-300 dark:group-hover:text-teal-300 transition-colors",
+                ),
             ),
             class_name="group flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all duration-200 ease-in-out cursor-pointer",
         ),

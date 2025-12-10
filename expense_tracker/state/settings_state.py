@@ -40,33 +40,14 @@ class SettingsState(rx.State):
     user_inital: str = "".join(i[0].upper() for i in user_name.split(" "))
 
     # User Preferences
-    currency: str = "USD ($)"
-    theme_mode: str = "System"
-    accent_color: str = "teal"  # Default accent color
+    currency: str = rx.LocalStorage(name="currency")
 
     # Export/Import State
     is_exporting: bool = False
 
-    def set_theme(self, mode: str):
-        self.theme_mode = mode
-        # Logic to apply theme globally would go here (Reflex often handles this via color_mode)
-        # For now, we simulate saving the preference
-
-    def set_accent_color(self, color: str):
-        self.accent_color = color.lower()
-
-    def get_accent_color_class(self, prefix: str = "text") -> str:
-        """Helper to generate dynamic Tailwind classes based on accent color."""
-        # This is a bit of a hack since Tailwind needs full class names at build time usually.
-        # But Reflex can handle dynamic props.
-        # Ideally, we map colors to specific shades.
-        return f"{prefix}-{self.accent_color}-600"
-
-    def get_hover_bg_class(self) -> str:
-        return f"hover:bg-{self.accent_color}-50 dark:hover:bg-{self.accent_color}-900/20"
-
-    def get_border_hover_class(self) -> str:
-        return f"hover:border-{self.accent_color}-200 dark:hover:border-{self.accent_color}-800"
+    def on_load(self):
+        if self.currency is None:
+            self.currency = "USD ($)"
 
     def export_data(self, model_name: str):
         """
