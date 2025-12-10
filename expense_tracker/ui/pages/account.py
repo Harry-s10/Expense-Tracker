@@ -178,13 +178,11 @@ def account_table_row(account: Account) -> rx.Component:
         rx.table.cell(
             rx.cond(
                 monthly_val > 0,
-                rx.text(f"+${monthly_val:,.2f}", class_name="font-semibold text-green-600 dark:text-green-400 text-xs"),
+                rx.text(f"+${monthly_val:,.2f}", class_name="font-semibold text-green-600 dark:text-green-400"),
                 rx.cond(
                     monthly_val < 0,
-                    rx.text(
-                        f"-${abs(monthly_val):,.2f}", class_name="font-semibold text-red-600 dark:text-red-400 text-xs"
-                    ),
-                    rx.text("-", class_name="text-slate-400 text-xs"),
+                    rx.text(f"-${abs(monthly_val):,.2f}", class_name="font-semibold text-red-600 dark:text-red-400"),
+                    rx.text("-", class_name="text-slate-400"),
                 ),
             ),
             class_name="px-3 py-3",
