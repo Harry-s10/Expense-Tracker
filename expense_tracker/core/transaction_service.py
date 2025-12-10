@@ -124,3 +124,8 @@ class TransactionService:
             case TransactionType.INCOME:
                 budget.spent -= transaction.amount * factor
         session.add(budget)
+
+    @staticmethod
+    def recent_transactions(session: Session, start: datetime, end: datetime):
+        statement = select(Transaction).where(Transaction.date >= start, Transaction.date <= end)
+        return session.exec(statement).all()
