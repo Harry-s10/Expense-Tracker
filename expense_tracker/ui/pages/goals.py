@@ -2,7 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import Goal
 from expense_tracker.state import GoalState, SettingsState
-from expense_tracker.ui.components import page_header, primary_button
+from expense_tracker.ui.components import empty_component, page_header, primary_button
 from expense_tracker.ui.layout import base_layout
 
 
@@ -434,18 +434,7 @@ def goals_content() -> rx.Component:
         rx.box(
             rx.foreach(GoalState.goals, goal_card), class_name="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
         ),
-        rx.cond(
-            GoalState.goals.length() == 0,
-            rx.center(
-                rx.vstack(
-                    rx.icon("target", size=48, stroke_width=1.5, class_name="text-slate-300 dark:text-slate-600 mb-2"),
-                    rx.text("No active goals", class_name="text-lg font-semibold text-slate-900 dark:text-white"),
-                    rx.text("Set a target to start saving!", class_name="text-sm text-slate-500 dark:text-slate-400"),
-                    class_name="text-center py-16",
-                ),
-                class_name="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/50",
-            ),
-        ),
+        empty_component(GoalState.goals.length() == 0, "No active goals", "target", "Set a target to start saving!"),
         add_goal_dialog(),
         contribute_dialog(),
         cancel_dialog(),
