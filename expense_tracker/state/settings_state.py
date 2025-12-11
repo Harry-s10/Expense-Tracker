@@ -51,7 +51,7 @@ class SettingsState(rx.State):
     planning_menu: list[MenuItem] = [
         MenuItem(name="Budget", icon="piggy-bank", path="/budgets"),
         MenuItem(name="Subscriptions", icon="calendar-clock", path="/subscriptions"),
-        MenuItem(name="Goals", icon="package_open", path="/goals"),
+        MenuItem(name="Goals", icon="goal", path="/goals"),
         MenuItem(name="Liabilities", icon="credit-card", path="/liabilities"),
         MenuItem(name="Categories", icon="tag", path="/categories"),
     ]

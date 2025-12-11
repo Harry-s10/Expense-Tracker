@@ -167,7 +167,7 @@ def add_goal_dialog() -> rx.Component:
                 rx.grid(
                     rx.box(
                         rx.text(
-                            "Target Amount ($)",
+                            f"Target Amount ({SettingsState.currency})",
                             class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                         ),
                         rx.input(
@@ -412,7 +412,6 @@ def cancel_dialog() -> rx.Component:
                     "Confirm Cancel",
                     on_click=GoalState.submit_cancel,
                     color_scheme="red",
-                    variant="soft",
                     class_name="ml-2 px-4 py-2 rounded-lg shadow-sm border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20",
                 ),
                 justify="end",

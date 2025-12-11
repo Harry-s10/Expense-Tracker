@@ -2,6 +2,7 @@ import reflex as rx
 
 from expense_tracker.core import AccountService, BudgetService, CategoryService, GoalService
 from expense_tracker.models import Account, Budget, Category, Goal
+from expense_tracker.util.date_time import current_datetime
 
 
 class GoalState(rx.State):
@@ -27,6 +28,7 @@ class GoalState(rx.State):
     form_auto_contribute: bool = False
     form_category_id: str = ""
     form_budget_id: str = ""
+    form_start_date: str = current_datetime().strftime("%Y-%m-%d")
 
     # Contribution Form
     contrib_amount: str = ""
@@ -55,6 +57,7 @@ class GoalState(rx.State):
         self.form_auto_contribute = False
         self.form_category_id = ""
         self.form_budget_id = ""
+        self.form_start_date = current_datetime().strftime("%Y-%m-%d")
         self.is_add_dialog_open = True
 
     def close_add_dialog(self):
@@ -80,6 +83,7 @@ class GoalState(rx.State):
                 auto_contribute=self.form_auto_contribute,
                 category_id=get_id(self.form_category_id),
                 budget_id=get_id(self.form_budget_id),
+                start_date=self.form_start_date,
             )
             GoalService.create(session, new_goal)
 
@@ -143,3 +147,45 @@ class GoalState(rx.State):
         self.is_cancel_dialog_open = False
         self.fetch_data()
         return rx.toast.info("Goal cancelled and funds refunded.")
+
+    def set_form_name(self, value: str):
+        self.form_name = value
+
+    def set_form_target(self, value: str):
+        self.form_target = value
+
+    def set_form_timeline(self, value: str):
+        self.form_timeline = value
+
+    def set_form_desc(self, value: str):
+        self.form_desc = value
+
+    def set_form_category_id(self, value: str):
+        self.form_category_id = value
+
+    def set_form_budget_id(self, value: str):
+        self.form_budget_id = value
+
+    def set_form_start_date(self, value: str):
+        self.form_start_date = value
+
+    def set_form_auto_contribute(self, value: bool):
+        self.form_auto_contribute = value
+
+    def set_contrib_amount(self, value: str):
+        self.contrib_amount = value
+
+    def set_contrib_source_id(self, value: str):
+        self.contrib_source_id = value
+
+    def set_is_add_dialog_open(self, value: bool):
+        self.is_add_dialog_open = value
+
+    def set_is_contribute_dialog_open(self, value: bool):
+        self.is_contribute_dialog_open = value
+
+    def set_cancel_dest_id(self, value: str):
+        self.cancel_dest_id = value
+
+    def set_is_cancel_dialog_open(self, value: bool):
+        self.is_cancel_dialog_open = value
