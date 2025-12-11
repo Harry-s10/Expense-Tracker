@@ -39,6 +39,7 @@ class SettingsState(rx.State):
         CurrencyItem(name="EUR", symbol="€"),
         CurrencyItem(name="GBP", symbol="£"),
         CurrencyItem(name="JPY", symbol="¥"),
+        CurrencyItem(name="CAD", symbol="C$"),
     ]
 
     dashboard_menu: list[MenuItem] = [
@@ -58,16 +59,38 @@ class SettingsState(rx.State):
         MenuItem(name="Settings", icon="settings", path="/settings"),
     ]
 
+    # Mapping model names to classes
+    model_map = {
+        "Transactions": Transaction,
+        "Categories": Category,
+        "Budgets": Budget,
+        "Accounts": Account,
+        "Subscriptions": Subscription,
+        "Liabilities": Liability,
+    }
+    service_map = {
+        "Transactions": TransactionService,
+        "Categories": CategoryService,
+        "Budgets": BudgetService,
+        "Accounts": AccountService,
+        "Subscriptions": SubscriptionService,
+        "Liabilites": LiabilityService,
+    }
+
     # User details
     user_name: str = "Harish Soren"
     user_inital: str = "".join(i[0].upper() for i in user_name.split(" "))
 
     # User Preferences
     currency: str = rx.LocalStorage(name="currency")
-    accent_color: str = rx.LocalStorage(name="accent_color")
 
     # Export/Import State
     is_exporting: bool = False
+    is_importing: bool = False
+
+    # Import Dialog State
+    is_import_dialog_open: bool = False
+    import_model: str = "Transactions"  # Default
 
     def on_load(self):
         if self.currency is None:
@@ -82,26 +105,8 @@ class SettingsState(rx.State):
         """
         self.is_exporting = True
 
-        # Mapping model names to classes
-        model_map = {
-            "Transactions": Transaction,
-            "Categories": Category,
-            "Budgets": Budget,
-            "Accounts": Account,
-            "Subscriptions": Subscription,
-            "Liabilities": Liability,
-        }
-        service_map = {
-            "Transactions": TransactionService,
-            "Categories": CategoryService,
-            "Budgets": BudgetService,
-            "Accounts": AccountService,
-            "Subscriptions": SubscriptionService,
-            "Liabilites": LiabilityService,
-        }
-
-        target_model = model_map.get(model_name)
-        target_service = service_map.get(model_name)
+        target_model = self.model_map.get(model_name)
+        target_service = self.service_map.get(model_name)
         csv_data = None
         if target_model:
             with rx.session() as session:
@@ -130,8 +135,61 @@ class SettingsState(rx.State):
             else rx.toast.warning("No data to export")
         )
 
-    def import_csv_placeholder(self):
-        return rx.toast.warning("CSV Import feature coming soon!")
+    def open_import_dialog(self):
+        self.is_import_dialog_open = True
+
+    def close_import_dialog(self):
+        self.is_import_dialog_open = False
+
+    def set_import_model(self, model: str):
+        self.import_model = model
+
+    async def handle_upload(self, files: list[rx.UploadFile]):
+        """
+        Handles CSV upload and insertion.
+        Determines model based on self.import_model state.
+        """
+        if not files:
+            return
+
+        file = files[0]
+        upload_data = await file.read()
+        csv_text = upload_data.decode("utf-8")
+
+        target_model = self.model_map.get(self.import_model)
+        if not target_model:
+            return rx.toast.error("Invalid model selected for import.")
+
+        # Parse CSV
+        try:
+            csv_reader = csv.DictReader(io.StringIO(csv_text))
+
+            with rx.session() as session:
+                count = 0
+                for row in csv_reader:
+                    # Basic validation: ensure row matches model fields roughly
+                    # In a real app, robust validation and type conversion (e.g. strings to floats/dates) is needed here.
+                    # For this demo, we assume the CSV format matches the model exactly or use strict defaults.
+
+                    # NOTE: This is a simplified insertion. Real-world usage requires handling
+                    # foreign keys (IDs) vs names, date parsing, etc.
+                    try:
+                        # Filter row keys to only those present in the model
+                        valid_keys = {k: v for k, v in row.items() if k in target_model.__fields__}
+
+                        item = target_model(**valid_keys)
+                        session.add(item)
+                        count += 1
+                    except Exception as e:
+                        print(f"Skipping row due to error: {e}")
+                        continue
+
+                session.commit()
+                self.close_import_dialog()
+                return rx.toast.success(f"Imported {count} records into {self.import_model}.")
+
+        except Exception as e:
+            return rx.toast.error(f"Failed to parse CSV: {str(e)}")
 
     def generate_report_placeholder(self):
         return rx.toast.info("Generating PDF report... (Feature coming soon)")
@@ -143,3 +201,6 @@ class SettingsState(rx.State):
 
     def set_currency(self, value: str):
         self.currency = value
+
+    def set_is_import_dialog_open(self, value: bool):
+        self.is_import_dialog_open = value

@@ -42,6 +42,87 @@ def export_card(icon: str, title: str, model: str) -> rx.Component:
     )
 
 
+def import_dialog() -> rx.Component:
+    """Dialog to select model and upload CSV."""
+    return rx.dialog.root(
+        rx.dialog.content(
+            rx.dialog.title("Import Data", class_name="text-xl font-bold text-slate-900 dark:text-white mb-2"),
+            rx.dialog.description(
+                "Select the target dataset and upload your CSV file.",
+                class_name="text-sm text-slate-500 dark:text-slate-400 mb-4",
+            ),
+            rx.vstack(
+                # Model Selection Dropdown
+                rx.box(
+                    rx.text("Target Dataset", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                    rx.select.root(
+                        rx.select.trigger(
+                            class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg outline-none text-slate-700 dark:text-slate-300 text-sm"
+                        ),
+                        rx.select.content(
+                            rx.select.group(
+                                rx.select.item("Transactions", value="Transactions"),
+                                rx.select.item("Categories", value="Categories"),
+                                rx.select.item("Budgets", value="Budgets"),
+                                rx.select.item("Accounts", value="Accounts"),
+                                rx.select.item("Subscriptions", value="Subscriptions"),
+                                rx.select.item("Liabilities", value="Liabilities"),
+                            ),
+                            class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                        ),
+                        value=SettingsState.import_model,
+                        on_change=SettingsState.set_import_model,
+                    ),
+                    class_name="w-full",
+                ),
+                # File Upload Area
+                rx.upload(
+                    rx.center(
+                        rx.vstack(
+                            rx.icon("upload-cloud", size=32, class_name="text-slate-400 mb-2"),
+                            rx.text(
+                                "Drag and drop or click to select",
+                                class_name="text-sm text-slate-600 dark:text-slate-300",
+                            ),
+                            rx.text("Supported format: .csv", class_name="text-xs text-slate-400"),
+                            align="center",
+                            spacing="1",
+                        ),
+                        class_name="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-8 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer w-full",
+                    ),
+                    id="upload_csv",
+                    multiple=False,
+                    accept={"text/csv": [".csv"]},
+                    class_name="w-full",
+                ),
+                spacing="4",
+                class_name="w-full",
+            ),
+            rx.flex(
+                rx.dialog.close(
+                    rx.button(
+                        "Cancel",
+                        variant="soft",
+                        color_scheme="gray",
+                        on_click=SettingsState.close_import_dialog,
+                        class_name="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600 dark:hover:bg-slate-700 transition-colors",
+                    ),
+                ),
+                rx.button(
+                    "Import",
+                    on_click=SettingsState.handle_upload(rx.upload_files(upload_id="upload_csv")),
+                    class_name="ml-3 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm transition-all",
+                ),
+                justify="end",
+                class_name="pt-4 border-t border-slate-100 dark:border-slate-800 mt-6",
+            ),
+            class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-sm w-full border border-slate-100 dark:border-slate-800",
+        ),
+        open=SettingsState.is_import_dialog_open,
+        on_open_change=SettingsState.set_is_import_dialog_open,
+    )
+
+
 def settings_content() -> rx.Component:
     return rx.box(
         # Page Header
@@ -118,7 +199,7 @@ def settings_content() -> rx.Component:
                             ),
                             rx.button(
                                 "Upload CSV",
-                                on_click=SettingsState.import_csv_placeholder,
+                                on_click=SettingsState.open_import_dialog,
                                 class_name="w-full justify-center px-4 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:hover:bg-blue-900/30 dark:text-blue-300 rounded-lg font-medium text-sm transition-colors",
                             ),
                             direction="column",
@@ -150,13 +231,10 @@ def settings_content() -> rx.Component:
             extra_classes="shadow-sm",
         ),
         # 4. Danger Zone
-        rx.box(
-            rx.text("Danger Zone", class_name="text-lg font-semibold text-red-600 dark:text-red-500 mb-1"),
-            rx.text(
-                "Irreversible actions. Please proceed with caution.",
-                class_name="text-sm text-red-500/80 dark:text-red-400/80 mb-6",
-            ),
-            rx.vstack(
+        settings_section(
+            "Danger Zone",
+            "Irreversible actions. Please proceed with caution.",
+            [
                 rx.flex(
                     rx.box(
                         rx.text("Reset Application Data", class_name="font-medium text-slate-700 dark:text-slate-300"),
@@ -169,17 +247,15 @@ def settings_content() -> rx.Component:
                     rx.button(
                         "Reset Data",
                         on_click=SettingsState.reset_app_data,
-                        # variant="outline",
-                        color_scheme="red",
                         class_name="bg-red-50 hover:bg-red-100 text-red-700 dark:bg-red-900/20 dark:hover:bg-red-900/30 dark:text-red-300 rounded-lg font-medium text-sm transition-colors",
                     ),
                     class_name="flex items-center w-full",
-                ),
-                spacing="4",
-                class_name="w-full",
-            ),
-            class_name="bg-red-50/30 dark:bg-red-900/10 p-6 rounded-xl border border-red-100 dark:border-red-900/30 mb-8 shadow-sm shadow-red-100/50 dark:shadow-red-900/20",
+                )
+            ],
+            extra_classes="shadow-lg shadow-red-100 dark:shadow-red-900/10 border-red-100 dark:border-red-900/30",
         ),
+        # Add the import dialog here
+        import_dialog(),
         class_name="w-full max-w-screen-xl mx-auto pb-20",
     )
 
