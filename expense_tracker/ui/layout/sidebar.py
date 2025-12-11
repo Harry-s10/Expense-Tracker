@@ -1,23 +1,29 @@
 import reflex as rx
 
-from expense_tracker.state import AccountState
+from expense_tracker.state import SettingsState
 
 
 def sidebar_item(text: str, icon: str, url: str) -> rx.Component:
-    """
-    A single navigation link styled with Tailwind.
-    Uses 'group' to handle hover states for icon and text simultaneously.
-    """
+    """A single navigation link styled with Tailwind."""
+    is_active = rx.State.router.page.path == url
     return rx.link(
         rx.flex(
             rx.icon(
                 icon,
                 size=18,
-                class_name="text-slate-500 group-hover:text-teal-600 dark:text-slate-400 dark:group-hover:text-teal-400 transition-colors",
+                class_name=rx.cond(
+                    is_active,
+                    "text-teal-600 dark:text-teal-400",
+                    "text-slate-500 group-hover:text-teal-600 dark:text-slate-400 dark:group-hover:text-teal-400 transition-colors",
+                ),
             ),
             rx.text(
                 text,
-                class_name="text-sm font-medium text-slate-700 group-hover:text-teal-700 dark:text-slate-300 dark:group-hover:text-teal-300 transition-colors",
+                class_name=rx.cond(
+                    is_active,
+                    "text-sm font-semibold text-teal-700 dark:text-teal-300",
+                    "text-sm font-medium text-slate-700 group-hover:text-teal-700 dark:text-slate-300 dark:group-hover:text-teal-300 transition-colors",
+                ),
             ),
             class_name="group flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-900/20 transition-all duration-200 ease-in-out cursor-pointer",
         ),
@@ -53,11 +59,11 @@ def sidebar() -> rx.Component:
         rx.flex(
             rx.vstack(
                 sidebar_section_title("DASHBOARD"),
-                rx.foreach(AccountState.dashboard_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(SettingsState.dashboard_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 sidebar_section_title("PLANNING"),
-                rx.foreach(AccountState.planning_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(SettingsState.planning_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 sidebar_section_title("SYSTEM"),
-                rx.foreach(AccountState.system_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
+                rx.foreach(SettingsState.system_menu, lambda item: sidebar_item(item.name, item.icon, item.path)),
                 class_name="w-full space-y-0.5",
             ),
             class_name="flex-1 overflow-y-auto px-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700",
@@ -77,9 +83,12 @@ def sidebar() -> rx.Component:
             # User Profile
             rx.flex(
                 rx.avatar(
-                    fallback="US", size="2", radius="full", class_name="border border-slate-200 dark:border-slate-700"
+                    fallback=SettingsState.user_inital,
+                    size="2",
+                    radius="full",
+                    class_name="border border-slate-200 dark:border-slate-700",
                 ),
-                rx.text("User Name", class_name="text-sm font-semibold text-slate-800 dark:text-white"),
+                rx.text(SettingsState.user_name, class_name="text-sm font-semibold text-slate-800 dark:text-white"),
                 class_name="flex items-center gap-3 pt-4 border-t border-slate-200 dark:border-slate-800",
             ),
             direction="column",

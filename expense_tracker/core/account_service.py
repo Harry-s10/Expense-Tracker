@@ -1,8 +1,7 @@
 from sqlmodel import func, or_, select
 from sqlmodel.orm.session import Session
 
-from expense_tracker.models.account import Account
-from expense_tracker.models.transaction import Transaction
+from expense_tracker.models import Account, Transaction
 
 
 class AccountService:
@@ -119,3 +118,12 @@ class AccountService:
         if current_primary:
             current_primary.is_primary = False
             session.add(current_primary)
+
+    @staticmethod
+    def get_filter(session: Session, include_net_worth: bool):
+        statement = select(Account)
+        if include_net_worth:
+            statement = statement.where(Account.include_in_net_worth)
+        else:
+            statement = statement.where(not Account.include_in_net_worth)
+        return session.exec(statement).all()

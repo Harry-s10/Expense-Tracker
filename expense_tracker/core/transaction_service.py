@@ -51,6 +51,10 @@ class TransactionService:
         return session.exec(statement.offset(offset).limit(limit)).all()
 
     @staticmethod
+    def get(session: Session, t_id: int):
+        return session.get(Transaction, t_id)
+
+    @staticmethod
     def update(session: Session, transaction_id: int, **kwargs) -> Transaction:
         """
         Update a transaction.
@@ -124,3 +128,8 @@ class TransactionService:
             case TransactionType.INCOME:
                 budget.spent -= transaction.amount * factor
         session.add(budget)
+
+    @staticmethod
+    def recent_transactions(session: Session, start: datetime, end: datetime):
+        statement = select(Transaction).where(Transaction.date >= start, Transaction.date <= end)
+        return session.exec(statement).all()
