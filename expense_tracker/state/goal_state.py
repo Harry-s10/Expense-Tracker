@@ -91,8 +91,14 @@ class GoalState(rx.State):
     # --- Contribute ---
     def open_contribute_dialog(self, goal: Goal):
         self.selected_goal = goal
-        # Suggest the monthly amount
-        self.contrib_amount = f"{goal.expected_monthly_contribution:.2f}"
+
+        # Calculate expected contribution logic manually here for the state
+        # (Since @property isn't serialized, we do it in Python when opening dialog)
+        remaining = goal.target_amount - goal.saved_amount
+        months = goal.timeline_months
+        val = 0.0 if remaining <= 0 else remaining / months if months > 0 else remaining
+
+        self.contrib_amount = f"{val:.2f}"
         self.is_contribute_dialog_open = True
 
     def close_contribute_dialog(self):

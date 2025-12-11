@@ -1,25 +1,39 @@
 import reflex as rx
 
 from expense_tracker.models import Goal
-from expense_tracker.state import GoalState
+from expense_tracker.state import GoalState, SettingsState
+from expense_tracker.ui.components import page_header, primary_button
 from expense_tracker.ui.layout import base_layout
 
 
 def milestone_icon(goal: Goal, threshold: int, icon_name: str):
     """Shows a colored icon if progress exceeds threshold."""
-    is_reached = goal.progress_percentage >= threshold
+
+    progress = rx.cond(goal.target_amount > 0, (goal.saved_amount / goal.target_amount) * 100, 0)
+
+    is_reached = progress >= threshold
+
     return rx.tooltip(
         rx.icon(
             icon_name,
             size=16,
-            class_name=f"transition-colors {rx.cond(is_reached, 'text-amber-500', 'text-slate-200 dark:text-slate-700')}",
+            class_name=rx.cond(
+                is_reached, "text-amber-500 transition-colors", "text-slate-200 dark:text-slate-700 transition-colors"
+            ),
         ),
-        content=rx.cond(is_reached, f"{threshold}% Milestone Reached!", f"{threshold}% Milestone"),
+        content=f"{threshold}% Milestone",
     )
 
 
 def goal_card(goal: Goal) -> rx.Component:
-    pct = goal.progress_percentage
+    # Calculate Percentage in UI
+    pct = rx.cond(goal.target_amount > 0, (goal.saved_amount / goal.target_amount) * 100, 0.0)
+
+    # Calculate Monthly Contribution in UI
+    # (Target - Saved) / Months
+    remaining = goal.target_amount - goal.saved_amount
+    monthly_contrib = rx.cond(remaining > 0, remaining / goal.timeline_months, 0.0)
+
     return rx.box(
         rx.flex(
             # Header
@@ -50,20 +64,28 @@ def goal_card(goal: Goal) -> rx.Component:
         rx.flex(
             rx.box(
                 rx.text("Saved", class_name="text-xs text-slate-500 dark:text-slate-400"),
-                rx.text(f"${goal.saved_amount:,.2f}", class_name="text-xl font-bold text-teal-600 dark:text-teal-400"),
+                rx.text(
+                    f"{SettingsState.currency}{goal.saved_amount:,.2f}",
+                    class_name="text-xl font-bold text-teal-600 dark:text-teal-400",
+                ),
             ),
             rx.spacer(),
             rx.box(
                 rx.text("Target", class_name="text-xs text-slate-500 dark:text-slate-400 text-right"),
                 rx.text(
-                    f"${goal.target_amount:,.2f}", class_name="text-lg font-bold text-slate-700 dark:text-slate-200"
+                    f"{SettingsState.currency}{goal.target_amount:,.2f}",
+                    class_name="text-lg font-bold text-slate-700 dark:text-slate-200",
                 ),
             ),
             class_name="items-end mb-3 w-full",
         ),
         # Progress Bar
         rx.box(
-            rx.box(class_name="bg-teal-500 h-2.5 rounded-full transition-all duration-500", style={"width": f"{pct}%"}),
+            rx.box(
+                class_name="bg-teal-500 h-2.5 rounded-full transition-all duration-500",
+                # Convert pct to string with % for style
+                style={"width": f"{pct}%"},
+            ),
             class_name="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full mb-1 overflow-hidden",
         ),
         # Milestones & Percentage
@@ -77,7 +99,10 @@ def goal_card(goal: Goal) -> rx.Component:
                 class_name="mt-1",
             ),
             rx.spacer(),
-            rx.text(f"{pct:.1f}%", class_name="text-xs text-right text-slate-400 mt-1"),
+            # Format percentage display
+            # Note: Formatting float in rx.text directly is tricky if pct is an expression.
+            # We trust string conversion or use a simpler format.
+            rx.text(pct.to_string() + "%", class_name="text-xs text-right text-slate-400 mt-1"),
             class_name="w-full mb-4",
         ),
         # Recommendation
@@ -87,7 +112,7 @@ def goal_card(goal: Goal) -> rx.Component:
                 rx.text("Recommended Contribution:", class_name="text-xs text-slate-500 dark:text-slate-400"),
                 rx.flex(
                     rx.text(
-                        f"${goal.expected_monthly_contribution:,.2f}",
+                        f"{SettingsState.currency}{monthly_contrib:,.2f}",
                         class_name="text-sm font-semibold text-slate-700 dark:text-slate-200",
                     ),
                     rx.spacer(),
@@ -118,8 +143,7 @@ def goal_card(goal: Goal) -> rx.Component:
                 on_click=lambda: GoalState.open_cancel_dialog(goal),
                 class_name="w-full border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20",
             ),
-            columns="2",
-            gap="2",
+            class_name="grid grid-cols-2 gap-4",
         ),
         class_name="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all",
     )
@@ -388,6 +412,7 @@ def cancel_dialog() -> rx.Component:
                     "Confirm Cancel",
                     on_click=GoalState.submit_cancel,
                     color_scheme="red",
+                    variant="soft",
                     class_name="ml-2 px-4 py-2 rounded-lg shadow-sm border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20",
                 ),
                 justify="end",
@@ -403,20 +428,8 @@ def cancel_dialog() -> rx.Component:
 def goals_content() -> rx.Component:
     return rx.box(
         rx.flex(
-            rx.box(
-                rx.heading(
-                    "Financial Goals", class_name="text-3xl font-bold text-slate-900 dark:text-white tracking-tight"
-                ),
-                rx.text(
-                    "Visualize and reach your targets.", class_name="text-sm text-slate-500 dark:text-slate-400 mt-1"
-                ),
-            ),
-            rx.button(
-                rx.icon("plus", size=18, class_name="mr-2"),
-                "New Goal",
-                on_click=GoalState.open_add_dialog,
-                class_name="inline-flex items-center px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all hover:shadow-md active:scale-95",
-            ),
+            page_header("Goals", "Visualize and reach your targets."),
+            primary_button("Add Goal", on_click=GoalState.open_add_dialog),
             class_name="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8",
         ),
         rx.box(

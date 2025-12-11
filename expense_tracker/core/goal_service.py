@@ -15,8 +15,12 @@ class GoalService:
         return goal
 
     @staticmethod
-    def get_all(session: Session):
-        return session.exec(select(Goal).where(not Goal.is_cancelled)).all()
+    def get_all(session: Session, include_cancelled: bool = False):
+        statement = select(Goal)
+        if include_cancelled:
+            statement = statement.where(not Goal.is_cancelled)
+        statement = statement.order_by(Goal.name)
+        return session.exec(statement).all()
 
     @staticmethod
     def contribute(session: Session, goal_id: int, amount: float, source_account_id: int):
