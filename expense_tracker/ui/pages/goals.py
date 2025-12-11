@@ -171,6 +171,54 @@ def add_goal_dialog() -> rx.Component:
                     spacing="4",
                     class_name="w-full",
                 ),
+                # New Dropdowns for Category and Budget
+                rx.grid(
+                    rx.box(
+                        rx.text(
+                            "Link Category", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                        ),
+                        rx.select.root(
+                            rx.select.trigger(
+                                placeholder="Select Category",
+                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
+                            ),
+                            rx.select.content(
+                                rx.select.group(
+                                    rx.foreach(
+                                        GoalState.categories, lambda c: rx.select.item(c.name, value=c.id.to_string())
+                                    )
+                                ),
+                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                            ),
+                            value=GoalState.form_category_id,
+                            on_change=GoalState.set_form_category_id,
+                        ),
+                    ),
+                    rx.box(
+                        rx.text(
+                            "Link Budget", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                        ),
+                        rx.select.root(
+                            rx.select.trigger(
+                                placeholder="Select Budget",
+                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
+                            ),
+                            rx.select.content(
+                                rx.select.group(
+                                    rx.foreach(
+                                        GoalState.budgets, lambda b: rx.select.item(b.name, value=b.id.to_string())
+                                    )
+                                ),
+                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                            ),
+                            value=GoalState.form_budget_id,
+                            on_change=GoalState.set_form_budget_id,
+                        ),
+                    ),
+                    columns="2",
+                    spacing="4",
+                    class_name="w-full",
+                ),
                 rx.box(
                     rx.text(
                         "Description (Optional)",
@@ -372,7 +420,7 @@ def goals_content() -> rx.Component:
             class_name="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8",
         ),
         rx.box(
-            rx.foreach(GoalState.goals, goal_card), class_name="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+            rx.foreach(GoalState.goals, goal_card), class_name="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
         ),
         rx.cond(
             GoalState.goals.length() == 0,

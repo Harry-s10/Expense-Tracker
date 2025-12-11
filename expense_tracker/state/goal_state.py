@@ -1,15 +1,16 @@
 import reflex as rx
-from sqlmodel import select
 
-from expense_tracker.core import GoalService
-from expense_tracker.models import Account, Goal
+from expense_tracker.core import AccountService, BudgetService, CategoryService, GoalService
+from expense_tracker.models import Account, Budget, Category, Goal
 
 
 class GoalState(rx.State):
     """State for managing financial goals."""
 
     goals: list[Goal] = []
-    accounts: list[Account] = []  # For dropdowns
+    accounts: list[Account] = []
+    categories: list[Category] = []
+    budgets: list[Budget] = []
 
     # Dialog States
     is_add_dialog_open: bool = False
@@ -24,6 +25,8 @@ class GoalState(rx.State):
     form_timeline: str = ""
     form_desc: str = ""
     form_auto_contribute: bool = False
+    form_category_id: str = ""
+    form_budget_id: str = ""
 
     # Contribution Form
     contrib_amount: str = ""
@@ -33,9 +36,15 @@ class GoalState(rx.State):
     cancel_dest_id: str = ""
 
     def fetch_data(self):
+        """Fetches all data required for the Goals page."""
         with rx.session() as session:
+            # Re-fetch goals to ensure list is up-to-date
             self.goals = GoalService.get_all(session)
-            self.accounts = session.exec(select(Account)).all()
+
+            # Fetch options for dropdowns
+            self.accounts = AccountService.get_all(session)
+            self.budgets = BudgetService.get_all(session)
+            self.categories = CategoryService.get_all(session)
 
     # --- Add Goal ---
     def open_add_dialog(self):
@@ -44,6 +53,8 @@ class GoalState(rx.State):
         self.form_timeline = ""
         self.form_desc = ""
         self.form_auto_contribute = False
+        self.form_category_id = ""
+        self.form_budget_id = ""
         self.is_add_dialog_open = True
 
     def close_add_dialog(self):
@@ -56,6 +67,10 @@ class GoalState(rx.State):
         except ValueError:
             return rx.toast.error("Invalid numbers provided.")
 
+        # Helper to handle empty dropdowns
+        def get_id(val: str):
+            return int(val) if val and val.isdigit() else None
+
         with rx.session() as session:
             new_goal = Goal(
                 name=self.form_name,
@@ -63,10 +78,13 @@ class GoalState(rx.State):
                 target_amount=target,
                 timeline_months=timeline,
                 auto_contribute=self.form_auto_contribute,
+                category_id=get_id(self.form_category_id),
+                budget_id=get_id(self.form_budget_id),
             )
             GoalService.create(session, new_goal)
 
         self.is_add_dialog_open = False
+        # CRITICAL: Re-fetch data to show the new goal immediately
         self.fetch_data()
         return rx.toast.success("Goal created successfully!")
 

@@ -28,6 +28,9 @@ class Goal(rx.Model, table=True):
     # Future feature: Auto-contribution
     auto_contribute: Annotated[bool, Field(False)]
 
+    category_id: Annotated[int | None, Field(None, foreign_key="category.id")]
+    budget_id: Annotated[int | None, Field(None, foreign_key="budget.id")]
+
     @property
     def expected_monthly_contribution(self) -> float:
         """
