@@ -1,9 +1,9 @@
-from typing import Callable, Optional
+from collections.abc import Callable
 
 import reflex as rx
 
 
-def primary_button(text: str, icon: Optional[str] = "plus", on_click: Optional[Callable] = None) -> rx.Component:
+def primary_button(text: str, icon: str | None = "plus", on_click: Callable | None = None) -> rx.Component:
     """A reusable primary button component."""
     return rx.button(
         rx.icon(icon, size=18, class_name="mr-2"),
