@@ -79,7 +79,7 @@ def import_dialog() -> rx.Component:
                 rx.upload(
                     rx.center(
                         rx.vstack(
-                            rx.icon("upload-cloud", size=32, class_name="text-slate-400 mb-2"),
+                            rx.icon("cloud_upload", size=32, class_name="text-slate-400 mb-2"),
                             rx.text(
                                 "Drag and drop or click to select",
                                 class_name="text-sm text-slate-600 dark:text-slate-300",

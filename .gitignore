@@ -12,6 +12,7 @@ build/
 dist/
 wheels/
 *.egg-info
+uploaded_files
 
 # Virtual environments
 .venv

@@ -3,6 +3,7 @@ from expense_tracker.ui.pages import (
     budget_page,
     category_page,
     dashboard_page,
+    goals_page,
     liability_page,
     settings_page,
     subscription_page,
@@ -14,8 +15,9 @@ __all__ = [
     "budget_page",
     "category_page",
     "dashboard_page",
+    "goals_page",
     "liability_page",
+    "settings_page",
     "subscription_page",
     "transaction_page",
-    "settings_page",
 ]
