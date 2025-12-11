@@ -3,6 +3,7 @@ import reflex as rx
 from expense_tracker.models import TransactionType, TransactionView
 from expense_tracker.state import TransactionState
 from expense_tracker.state.settings_state import SettingsState
+from expense_tracker.ui.components import empty_component
 from expense_tracker.ui.components.form_dialog import form_dialog
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.components.primary_button import primary_button
@@ -333,15 +334,11 @@ def transactions_table_section():
             rx.table.body(rx.foreach(TransactionState.transactions, transaction_table_row)),
             class_name="w-full text-sm",
         ),
-        rx.cond(
+        empty_component(
             TransactionState.transactions.length() == 0,
-            rx.center(
-                rx.vstack(
-                    rx.icon("receipt", size=40, class_name="text-slate-300 dark:text-slate-600 mb-2"),
-                    rx.text("No transactions yet.", class_name="text-slate-500 dark:text-slate-400"),
-                    class_name="py-12",
-                )
-            ),
+            "No transactions",
+            "receipt",
+            "Add a transactions here to track it here.",
         ),
         class_name="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm",
     )

@@ -2,6 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import Category
 from expense_tracker.state import CategoryState
+from expense_tracker.ui.components import empty_component
 from expense_tracker.ui.components.form_dialog import form_dialog
 from expense_tracker.ui.components.page_header import page_header
 from expense_tracker.ui.components.primary_button import primary_button
@@ -107,23 +108,11 @@ def categories_content() -> rx.Component:
             class_name="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6",
         ),
         # Empty CategoryState
-        rx.cond(
+        empty_component(
             CategoryState.categories.length() == 0,
-            rx.center(
-                rx.vstack(
-                    rx.box(
-                        rx.icon("inbox", size=48, stroke_width=1.5),
-                        class_name="p-4 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mb-4",
-                    ),
-                    rx.text("No categories found", class_name="text-lg font-semibold text-slate-900 dark:text-white"),
-                    rx.text(
-                        "Get started by creating your first category above.",
-                        class_name="text-sm text-slate-500 dark:text-slate-400 max-w-xs mx-auto",
-                    ),
-                    class_name="text-center",
-                ),
-                class_name="py-16 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/50",
-            ),
+            "No categories found",
+            "inbox",
+            "Get started by creating your first category above.",
         ),
         # Render Dialog
         category_dialog(),
