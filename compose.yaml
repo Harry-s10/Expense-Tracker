@@ -9,4 +9,5 @@ services:
         environment:
             - REFLEX_ENV=prod
 
-volumes: sqlite_data
+volumes:
+    sqlite_data:
