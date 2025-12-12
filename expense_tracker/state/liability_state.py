@@ -256,6 +256,9 @@ class LiabilityState(rx.State):
             self.form_source_account_id = ""
             self.form_destination_account_id = ""
 
+    def toggle_dialog(self):
+        self.set_is_dialog_open(not self.is_dialog_open)
+
     def set_form_type(self, value: str):
         self.form_type = value
 
