@@ -1,8 +1,7 @@
 import reflex as rx
 
 from expense_tracker.models import DebtDirection, InterestPeriod, Liability, LiabilityType
-from expense_tracker.state import LiabilityState
-from expense_tracker.state.settings_state import SettingsState
+from expense_tracker.state import LiabilityState, SettingsState
 from expense_tracker.ui.components import empty_component, form_dialog, page_header, primary_button
 from expense_tracker.ui.layout.layout import base_layout
 from expense_tracker.ui.layout.stat_card import stat_card
@@ -55,7 +54,10 @@ def liability_card(l: Liability):
         rx.grid(
             rx.box(
                 rx.text("Principal", class_name="text-xs font-medium text-slate-500 dark:text-slate-400"),
-                rx.text(f"${l.amount:,.2f}", class_name="text-sm font-bold text-slate-700 dark:text-slate-200"),
+                rx.text(
+                    f"{SettingsState.currency}{l.amount:,.2f}",
+                    class_name="text-sm font-bold text-slate-700 dark:text-slate-200",
+                ),
             ),
             rx.box(
                 rx.text("Interest", class_name="text-xs font-medium text-slate-500 dark:text-slate-400"),
@@ -67,14 +69,15 @@ def liability_card(l: Liability):
             rx.box(
                 rx.text("Total Value", class_name="text-xs font-medium text-slate-500 dark:text-slate-400"),
                 rx.text(
-                    f"${l.total_amount_with_interest:,.2f}",
+                    f"{SettingsState.currency}{l.total_amount_with_interest:,.2f}",
                     class_name="text-sm font-bold text-indigo-600 dark:text-indigo-400",
                 ),
             ),
             rx.box(
                 rx.text("Est. Monthly", class_name="text-xs font-medium text-slate-500 dark:text-slate-400"),
                 rx.text(
-                    f"${l.monthly_payment:,.2f}", class_name="text-sm font-bold text-orange-600 dark:text-orange-400"
+                    f"{SettingsState.currency}{l.monthly_payment:,.2f}",
+                    class_name="text-sm font-bold text-orange-600 dark:text-orange-400",
                 ),
             ),
             columns="2",
@@ -86,7 +89,10 @@ def liability_card(l: Liability):
             rx.flex(
                 rx.text("Remaining Balance", class_name="text-sm font-medium text-slate-600 dark:text-slate-300"),
                 rx.spacer(),
-                rx.text(f"${l.remaining_amount:,.2f}", class_name="text-lg font-bold text-slate-900 dark:text-white"),
+                rx.text(
+                    f"{SettingsState.currency}{l.remaining_amount:,.2f}",
+                    class_name="text-lg font-bold text-slate-900 dark:text-white",
+                ),
                 class_name="mb-2 items-end",
             ),
             rx.box(
@@ -111,7 +117,8 @@ def liability_card(l: Liability):
                     ),
                 ),
                 rx.text(
-                    f"Paid: ${l.amount_paid:,.2f}", class_name="text-xs text-slate-500 dark:text-slate-400 text-right"
+                    f"Paid: {SettingsState.currency}{l.amount_paid:,.2f}",
+                    class_name="text-xs text-slate-500 dark:text-slate-400 text-right",
                 ),
                 class_name="grid grid-cols-2 w-full",
             ),
@@ -154,7 +161,8 @@ def pay_dialog():
             rx.vstack(
                 rx.box(
                     rx.text(
-                        "Amount ($)", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                        f"Amount ({SettingsState.currency})",
+                        class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                     ),
                     rx.input(
                         value=LiabilityState.pay_amount,
@@ -271,7 +279,7 @@ def liability_dialog():
             ),
             rx.box(
                 rx.text(
-                    "Principal Amount ($)",
+                    f"Principal Amount ({SettingsState.currency})",
                     class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                 ),
                 rx.input(
@@ -317,7 +325,7 @@ def liability_dialog():
             ),
             rx.box(
                 rx.text(
-                    "Amount Paid So Far ($)",
+                    f"Amount Paid So Far ({SettingsState.currency})",
                     class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                 ),
                 rx.input(
