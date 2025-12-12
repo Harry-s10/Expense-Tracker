@@ -2,9 +2,8 @@ from datetime import datetime
 
 import reflex as rx
 from dateutil.relativedelta import relativedelta
-from sqlmodel import select
 
-from expense_tracker.core import LiabilityService
+from expense_tracker.core import AccountService, LiabilityService
 from expense_tracker.models import Account, DebtDirection, InterestPeriod, Liability, LiabilityType, LiabilityView
 from expense_tracker.util.date_time import current_datetime
 
@@ -32,7 +31,7 @@ class LiabilityState(rx.State):
     form_amount: str = ""
     form_interest: str = "0.0"
     form_interest_period: str = InterestPeriod.MONTHLY.value
-    form_start_date: str = datetime.now().strftime("%Y-%m-%d")
+    form_start_date: str = current_datetime().strftime("%Y-%m-%d")
     form_end_date: str = ""
     form_direction: str = DebtDirection.PAYABLE.value
     form_amount_paid: str = "0.0"
@@ -63,7 +62,7 @@ class LiabilityState(rx.State):
     def fetch_data(self):
         with rx.session() as session:
             raw_liabilities = LiabilityService.get_all(session)
-            self.accounts = session.exec(select(Account)).all()
+            self.accounts = AccountService.get_all(session)
             self.total_payable, self.total_receivable = LiabilityService.get_summary(session)
 
             self.liabilities = []
@@ -79,10 +78,7 @@ class LiabilityState(rx.State):
                 rate = l.interest / 100
                 time_years = months / 12 if months > 0 else 0
 
-                if l.interest_period == InterestPeriod.MONTHLY:
-                    n = 12
-                else:
-                    n = 1  # Yearly
+                n = 12 if l.interest_period == InterestPeriod.MONTHLY else 1
 
                 if time_years > 0 and n > 0:
                     total_with_interest = principal * ((1 + (rate / n)) ** (n * time_years))
@@ -122,7 +118,7 @@ class LiabilityState(rx.State):
         self.form_amount = ""
         self.form_interest = "0.0"
         self.form_interest_period = InterestPeriod.MONTHLY.value
-        self.form_start_date = datetime.now().strftime("%Y-%m-%d")
+        self.form_start_date = current_datetime().strftime("%Y-%m-%d")
         self.form_end_date = ""
         self.form_direction = DebtDirection.PAYABLE.value
         self.form_amount_paid = "0.0"
@@ -186,7 +182,9 @@ class LiabilityState(rx.State):
             paid = float(self.form_amount_paid) if self.form_amount_paid else 0.0
             src_id = int(self.form_source_account_id) if self.form_source_account_id.isdigit() else None
             dst_id = int(self.form_destination_account_id) if self.form_destination_account_id.isdigit() else None
-            start_dt = datetime.strptime(self.form_start_date, "%Y-%m-%d") if self.form_start_date else datetime.now()
+            start_dt = (
+                datetime.strptime(self.form_start_date, "%Y-%m-%d") if self.form_start_date else current_datetime()
+            )
             end_dt = datetime.strptime(self.form_end_date, "%Y-%m-%d") if self.form_end_date else None
         except ValueError:
             return rx.toast.error("Invalid input values.")
@@ -232,6 +230,32 @@ class LiabilityState(rx.State):
             LiabilityService.delete(session, lid)
         self.fetch_data()
 
+    def set_is_pay_dialog_open(self, value: bool):
+        self.is_pay_dialog_open = value
+        if not value:
+            self.selected_liability = None
+            # Suggest the monthly payment amount
+            self.pay_amount = ""
+            self.pay_account_id = ""
+            self.is_pay_dialog_open = False
+
+    def set_is_dialog_open(self, value: bool):
+        self.is_dialog_open = value
+        if not value:
+            self.is_editing = False
+            self.editing_id = -1
+            self.form_name = ""
+            self.form_type = LiabilityType.DEBT.value
+            self.form_amount = ""
+            self.form_interest = "0.0"
+            self.form_interest_period = InterestPeriod.MONTHLY.value
+            self.form_start_date = current_datetime().strftime("%Y-%m-%d")
+            self.form_end_date = ""
+            self.form_direction = DebtDirection.PAYABLE.value
+            self.form_amount_paid = "0.0"
+            self.form_source_account_id = ""
+            self.form_destination_account_id = ""
+
     def set_form_type(self, value: str):
         self.form_type = value
 
@@ -268,31 +292,5 @@ class LiabilityState(rx.State):
     def set_pay_amount(self, value: str):
         self.pay_amount = value
 
-    def set_is_pay_dialog_open(self, value: bool):
-        self.is_pay_dialog_open = value
-        if not value:
-            self.selected_liability = None
-            # Suggest the monthly payment amount
-            self.pay_amount = ""
-            self.pay_account_id = ""
-            self.is_pay_dialog_open = False
-
     def set_pay_account_id(self, value: str):
         self.pay_account_id = value
-
-    def set_is_dialog_open(self, value: bool):
-        self.is_dialog_open = value
-        if not value:
-            self.is_editing = False
-            self.editing_id = -1
-            self.form_name = ""
-            self.form_type = LiabilityType.DEBT.value
-            self.form_amount = ""
-            self.form_interest = "0.0"
-            self.form_interest_period = InterestPeriod.MONTHLY.value
-            self.form_start_date = datetime.now().strftime("%Y-%m-%d")
-            self.form_end_date = ""
-            self.form_direction = DebtDirection.PAYABLE.value
-            self.form_amount_paid = "0.0"
-            self.form_source_account_id = ""
-            self.form_destination_account_id = ""
