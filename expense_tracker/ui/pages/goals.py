@@ -2,7 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import Goal
 from expense_tracker.state import GoalState, SettingsState
-from expense_tracker.ui.components import card_buttons, empty_component, page_header, primary_button
+from expense_tracker.ui.components import card_buttons, empty_component, form_dialog, page_header, primary_button
 from expense_tracker.ui.layout import base_layout
 
 
@@ -125,122 +125,99 @@ def goal_card(goal: Goal) -> rx.Component:
 
 
 def add_goal_dialog() -> rx.Component:
-    return rx.dialog.root(
-        rx.dialog.content(
-            rx.dialog.title("Set New Goal", class_name="text-xl font-bold text-slate-900 dark:text-white mb-4"),
-            rx.vstack(
-                rx.box(
-                    rx.text("Goal Name", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
-                    rx.input(
-                        placeholder="e.g. New Car, Emergency Fund",
-                        value=GoalState.form_name,
-                        on_change=GoalState.set_form_name,
-                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
-                    ),
-                    class_name="w-full",
+    return form_dialog(
+        title="Goal",
+        description="Add financial goals like Trip or New Car.",
+        form_content=rx.vstack(
+            rx.box(
+                rx.text("Goal Name", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                rx.input(
+                    placeholder="e.g. New Car, Emergency Fund",
+                    value=GoalState.form_name,
+                    on_change=GoalState.set_form_name,
+                    class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
                 ),
-                rx.grid(
-                    rx.box(
-                        rx.text(
-                            f"Target Amount ({SettingsState.currency})",
-                            class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                        ),
-                        rx.input(
-                            placeholder="5000.00",
-                            type="number",
-                            value=GoalState.form_target_amount,
-                            on_change=GoalState.set_form_target_amount,
-                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
-                        ),
-                    ),
-                    class_name="w-full",
-                ),
-                # New Dropdowns for Category and Budget
-                rx.grid(
-                    rx.box(
-                        rx.text(
-                            "Link Category", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                        ),
-                        rx.select.root(
-                            rx.select.trigger(
-                                placeholder="Select Category",
-                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
-                            ),
-                            rx.select.content(
-                                rx.select.group(
-                                    rx.foreach(
-                                        GoalState.categories, lambda c: rx.select.item(c.name, value=c.id.to_string())
-                                    )
-                                ),
-                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                            ),
-                            value=GoalState.form_category_id,
-                            on_change=GoalState.set_form_category_id,
-                        ),
-                    ),
-                    rx.box(
-                        rx.text(
-                            "Link Budget", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                        ),
-                        rx.select.root(
-                            rx.select.trigger(
-                                placeholder="Select Budget",
-                                class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
-                            ),
-                            rx.select.content(
-                                rx.select.group(
-                                    rx.foreach(
-                                        GoalState.budgets, lambda b: rx.select.item(b.name, value=b.id.to_string())
-                                    )
-                                ),
-                                class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                            ),
-                            value=GoalState.form_budget_id,
-                            on_change=GoalState.set_form_budget_id,
-                        ),
-                    ),
-                    columns="2",
-                    spacing="4",
-                    class_name="w-full",
-                ),
+                class_name="w-full",
+            ),
+            rx.grid(
                 rx.box(
                     rx.text(
-                        "Description (Optional)",
+                        f"Target Amount ({SettingsState.currency})",
                         class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                     ),
-                    rx.text_area(
-                        placeholder="Why are you saving for this?",
-                        value=GoalState.form_desc,
-                        on_change=GoalState.set_form_desc,
-                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg h-20 resize-none",
+                    rx.input(
+                        placeholder="5000.00",
+                        type="number",
+                        value=GoalState.form_target_amount,
+                        on_change=GoalState.set_form_target_amount,
+                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
                     ),
-                    class_name="w-full",
                 ),
+                class_name="w-full",
+            ),
+            # New Dropdowns for Category and Budget
+            rx.grid(
+                rx.box(
+                    rx.text("Link Category", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                    rx.select.root(
+                        rx.select.trigger(
+                            placeholder="Select Category",
+                            class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
+                        ),
+                        rx.select.content(
+                            rx.select.group(
+                                rx.foreach(
+                                    GoalState.categories, lambda c: rx.select.item(c.name, value=c.id.to_string())
+                                )
+                            ),
+                            class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                        ),
+                        value=GoalState.form_category_id,
+                        on_change=GoalState.set_form_category_id,
+                    ),
+                ),
+                rx.box(
+                    rx.text("Link Budget", class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                    rx.select.root(
+                        rx.select.trigger(
+                            placeholder="Select Budget",
+                            class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
+                        ),
+                        rx.select.content(
+                            rx.select.group(
+                                rx.foreach(GoalState.budgets, lambda b: rx.select.item(b.name, value=b.id.to_string()))
+                            ),
+                            class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                        ),
+                        value=GoalState.form_budget_id,
+                        on_change=GoalState.set_form_budget_id,
+                    ),
+                ),
+                columns="2",
                 spacing="4",
                 class_name="w-full",
             ),
-            rx.flex(
-                rx.dialog.close(
-                    rx.button(
-                        "Cancel",
-                        variant="soft",
-                        color_scheme="gray",
-                        on_click=GoalState.toggle_add_dialog,
-                        class_name="px-4 py-2 rounded-lg",
-                    )
+            rx.box(
+                rx.text(
+                    "Description (Optional)",
+                    class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                 ),
-                rx.button(
-                    "Create Goal",
-                    on_click=GoalState.save,
-                    class_name="ml-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm",
+                rx.text_area(
+                    placeholder="Why are you saving for this?",
+                    value=GoalState.form_desc,
+                    on_change=GoalState.set_form_desc,
+                    class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg h-20 resize-none",
                 ),
-                justify="end",
-                class_name="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800",
+                class_name="w-full",
             ),
-            class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-md w-full border border-slate-100 dark:border-slate-800",
+            spacing="4",
+            class_name="w-full",
         ),
-        open=GoalState.is_add_dialog_open,
-        on_open_change=GoalState.set_is_add_dialog_open,
+        save_handler=GoalState.save,
+        close_handler=GoalState.toggle_add_dialog,
+        is_open=GoalState.is_add_dialog_open,
+        set_is_open=GoalState.set_is_add_dialog_open,
+        is_editing=GoalState.form_id != 0,
     )
 
 
