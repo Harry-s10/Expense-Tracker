@@ -1,12 +1,8 @@
 import reflex as rx
 
 from expense_tracker.models import Subscription
-from expense_tracker.state import SubscriptionState
-from expense_tracker.state.settings_state import SettingsState
-from expense_tracker.ui.components import empty_component
-from expense_tracker.ui.components.form_dialog import form_dialog
-from expense_tracker.ui.components.page_header import page_header
-from expense_tracker.ui.components.primary_button import primary_button
+from expense_tracker.state import SettingsState, SubscriptionState
+from expense_tracker.ui.components import card_buttons, empty_component, form_dialog, page_header, primary_button
 from expense_tracker.ui.layout.layout import base_layout
 from expense_tracker.ui.layout.stat_card import stat_card
 
@@ -169,7 +165,8 @@ def subscription_card(sub: Subscription) -> rx.Component:
                 rx.box(
                     rx.text(sub.name, class_name="text-base font-bold text-slate-900 dark:text-white"),
                     rx.text(
-                        f"${sub.amount} / month", class_name="text-sm font-medium text-slate-500 dark:text-slate-400"
+                        f"{SettingsState.currency}{sub.amount} / month",
+                        class_name="text-sm font-medium text-slate-500 dark:text-slate-400",
                     ),
                 ),
                 rx.spacer(),
@@ -207,39 +204,21 @@ def subscription_card(sub: Subscription) -> rx.Component:
         # Action Buttons
         rx.cond(
             sub.is_cancelled,
-            rx.grid(
-                rx.button(
-                    rx.icon("power", size=16),
-                    "Turn on",
-                    on_click=lambda: SubscriptionState.activate(sub.id),
-                    class_name="flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-300 dark:hover:bg-teal-900/50 rounded-lg transition-colors w-full",
-                ),
-                rx.button(
-                    rx.icon("trash-2", size=16),
-                    "Delete",
-                    on_click=lambda: SubscriptionState.delete(sub.id),
-                    class_name="flex items-center justify-center px-3 py-2 text-sm font-medium text-red-600 bg-white border border-slate-200 hover:bg-red-50 dark:bg-slate-800 dark:border-slate-700 dark:text-red-400 dark:hover:text-white-500 dark:hover:bg-red-900 rounded-lg transition-colors w-full",
-                ),
-                columns="2",
-                spacing="3",
-                width="100%",
+            card_buttons(
+                "Turn on",
+                "power",
+                lambda: SubscriptionState.activate(sub.id),
+                "Delete",
+                "trash-2",
+                lambda: SubscriptionState.delete(sub.id),
             ),
-            rx.grid(
-                rx.button(
-                    rx.icon("check", size=16),
-                    "Mark Paid",
-                    on_click=lambda: SubscriptionState.mark_paid(sub.id),
-                    class_name="flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:text-teal-300 dark:hover:bg-teal-900/30 rounded-lg transition-colors w-full",
-                    disabled=sub.is_paid,
-                ),
-                rx.button(
-                    "Cancel Sub",
-                    on_click=lambda: SubscriptionState.cancel(sub.id),
-                    class_name="flex items-center justify-center px-3 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 rounded-lg transition-colors w-full",
-                ),
-                columns="2",
-                spacing="3",
-                width="100%",
+            card_buttons(
+                "Mark Paid",
+                "check",
+                lambda: SubscriptionState.mark_paid(sub.id),
+                "Cancel",
+                "x",
+                lambda: SubscriptionState.cancel(sub.id),
             ),
         ),
         class_name="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-200",
