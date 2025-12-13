@@ -1,10 +1,12 @@
 import reflex as rx
 
 from expense_tracker.models import Transaction
-from expense_tracker.state.account_state import AccountState
+from expense_tracker.state.dashboard_state import DashboardState
+from expense_tracker.state.settings_state import SettingsState
 from expense_tracker.state.subscription_state import SubscriptionState
-from expense_tracker.ui.layout import base_layout
-from expense_tracker.ui.stat_card import stat_card
+from expense_tracker.ui.components.page_header import page_header
+from expense_tracker.ui.layout.layout import base_layout
+from expense_tracker.ui.layout.stat_card import stat_card
 
 
 def transaction_item(txn: Transaction):
@@ -37,7 +39,7 @@ def transaction_item(txn: Transaction):
         rx.hstack(
             # Conditional +/- sign
             rx.text(rx.cond(txn.type == "Expense", "-", "+"), weight="bold", size="3"),
-            rx.text(f"${txn.amount}", weight="bold", size="3"),
+            rx.text(f"{SettingsState.currency}{txn.amount}", weight="bold", size="3"),
             spacing="0",
             color_scheme=rx.cond(txn.type == "Expense", "red", "green"),
         ),
@@ -51,10 +53,16 @@ def transaction_item(txn: Transaction):
 
 def dashboard_content() -> rx.Component:
     return rx.vstack(
-        rx.heading("Dashboard", size="8", weight="bold", margin_bottom="2"),
+        page_header("Dashboard", "An overview of your financial status."),
         # Top Stats Row
         rx.grid(
-            stat_card("Net Worth", f"${AccountState.net_worth}", "Total Assets - Liabilities", "wallet", "blue"),
+            stat_card(
+                "Net Worth",
+                f"{SettingsState.currency}{DashboardState.net_worth}",
+                "Total Assets - Liabilities",
+                "wallet",
+                "blue",
+            ),
             stat_card(
                 "Active Subs",
                 f"{SubscriptionState.active_subscription.length()}",
@@ -62,7 +70,7 @@ def dashboard_content() -> rx.Component:
                 "calendar-clock",
                 "purple",
             ),
-            stat_card("Accounts", f"{AccountState.accounts.length()}", "Active Banks & Wallets", "landmark", "teal"),
+            stat_card("Accounts", f"{DashboardState.accounts.length()}", "Active Banks & Wallets", "landmark", "teal"),
             columns="3",
             spacing="4",
             width="100%",
@@ -80,7 +88,7 @@ def dashboard_content() -> rx.Component:
                     ),
                     rx.scroll_area(
                         rx.vstack(
-                            rx.foreach(AccountState.recent_transactions, transaction_item), width="100%", spacing="0"
+                            rx.foreach(DashboardState.recent_transactions, transaction_item), width="100%", spacing="0"
                         ),
                         height="350px",
                         type="always",
@@ -110,7 +118,7 @@ def dashboard_content() -> rx.Component:
         ),
         spacing="4",
         width="100%",
-        on_mount=AccountState.load_values,
+        on_mount=DashboardState.load_values,
     )
 
 

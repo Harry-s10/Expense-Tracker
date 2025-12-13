@@ -2,8 +2,13 @@ import reflex as rx
 
 from expense_tracker.models import Subscription
 from expense_tracker.state import SubscriptionState
-from expense_tracker.ui.layout import base_layout
-from expense_tracker.ui.stat_card import stat_card
+from expense_tracker.state.settings_state import SettingsState
+from expense_tracker.ui.components import empty_component
+from expense_tracker.ui.components.form_dialog import form_dialog
+from expense_tracker.ui.components.page_header import page_header
+from expense_tracker.ui.components.primary_button import primary_button
+from expense_tracker.ui.layout.layout import base_layout
+from expense_tracker.ui.layout.stat_card import stat_card
 
 
 def subscription_page() -> rx.Component:
@@ -27,146 +32,124 @@ def status_badge(is_cancelled: bool):
 
 
 def subscription_dialog() -> rx.Component:
-    return rx.dialog.root(
-        rx.dialog.content(
-            rx.dialog.title(
-                rx.cond(SubscriptionState.sub_form_id == 0, "New Subscription", "Edit Subscription"),
-                class_name="text-xl font-bold text-slate-900 dark:text-white mb-1",
-            ),
-            rx.dialog.description(
-                "Add recurring payments like Netflix, Rent, or Gym memberships.",
-                class_name="text-sm text-slate-500 dark:text-slate-400 mb-6",
-            ),
-            rx.vstack(
-                rx.box(
-                    rx.text("Name", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
-                    rx.input(
-                        placeholder="e.g. Netflix",
-                        value=SubscriptionState.sub_form_name,
-                        on_change=SubscriptionState.set_sub_form_name,
-                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
-                    ),
-                    class_name="w-full",
+    return form_dialog(
+        title="Subscription",
+        description="Add recurring payments like Netflix, Rent, or Gym memberships.",
+        form_content=rx.vstack(
+            rx.box(
+                rx.text("Name", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                rx.input(
+                    placeholder="e.g. Netflix",
+                    value=SubscriptionState.sub_form_name,
+                    on_change=SubscriptionState.set_sub_form_name,
+                    class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
                 ),
-                rx.box(
-                    rx.text(
-                        "Amount ($)", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                    ),
-                    rx.input(
-                        placeholder="0.00",
-                        value=SubscriptionState.sub_form_amount,
-                        on_change=SubscriptionState.set_sub_form_amount,
-                        type="number",
-                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
-                    ),
-                    class_name="w-full",
-                ),
-                rx.box(
-                    rx.text(
-                        "Next Due Date", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
-                    ),
-                    rx.input(
-                        type="date",
-                        value=SubscriptionState.sub_form_date,
-                        on_change=SubscriptionState.set_sub_form_date,
-                        class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
-                    ),
-                    class_name="w-full",
-                ),
-                # Category Selector (Fixed: Using rx.select.root for foreach support)
-                rx.box(
-                    rx.text("Category", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
-                    rx.select.root(
-                        rx.select.trigger(
-                            placeholder="Select Category",
-                            class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
-                        ),
-                        rx.select.content(
-                            rx.select.group(
-                                rx.foreach(
-                                    SubscriptionState.categories,
-                                    lambda c: rx.select.item(c.name, value=c.id.to_string()),
-                                )
-                            ),
-                            class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                        ),
-                        value=SubscriptionState.sub_form_category_id,
-                        on_change=SubscriptionState.set_sub_form_category_id,
-                    ),
-                    class_name="w-full",
-                ),
-                # Source Account Selector (Fixed)
-                rx.box(
-                    rx.text(
-                        "Paid From (Source)",
-                        class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                    ),
-                    rx.select.root(
-                        rx.select.trigger(
-                            placeholder="Select Source Account",
-                            class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
-                        ),
-                        rx.select.content(
-                            rx.select.group(
-                                rx.foreach(
-                                    SubscriptionState.accounts, lambda a: rx.select.item(a.name, value=a.id.to_string())
-                                )
-                            ),
-                            class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                        ),
-                        value=SubscriptionState.sub_form_source_account_id,
-                        on_change=SubscriptionState.set_sub_form_source_account_id,
-                    ),
-                    class_name="w-full",
-                ),
-                # Budget Selector (Fixed)
-                rx.box(
-                    rx.text(
-                        "Link to Budget (Optional)",
-                        class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                    ),
-                    rx.select.root(
-                        rx.select.trigger(
-                            placeholder="Select Budget",
-                            class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
-                        ),
-                        rx.select.content(
-                            rx.select.group(
-                                rx.foreach(
-                                    SubscriptionState.budgets, lambda b: rx.select.item(b.name, value=b.id.to_string())
-                                )
-                            ),
-                            class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
-                        ),
-                        value=SubscriptionState.sub_form_budget_id,
-                        on_change=SubscriptionState.set_sub_form_budget_id,
-                    ),
-                    class_name="w-full",
-                ),
-                spacing="4",
                 class_name="w-full",
             ),
-            rx.flex(
-                rx.dialog.close(
-                    rx.button(
-                        "Cancel",
-                        type="button",
-                        on_click=SubscriptionState.toggle_dialog,
-                        class_name="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-600 transition-colors",
-                    ),
+            rx.box(
+                rx.text(
+                    f"Amount ({SettingsState.currency})",
+                    class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                 ),
-                rx.button(
-                    "Save",
-                    on_click=SubscriptionState.save,
-                    class_name="ml-3 px-4 py-2 text-sm font-medium text-white bg-teal-600 rounded-lg hover:bg-teal-700 shadow-sm transition-all",
+                rx.input(
+                    placeholder="0.00",
+                    value=SubscriptionState.sub_form_amount,
+                    on_change=SubscriptionState.set_sub_form_amount,
+                    type="number",
+                    class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
                 ),
-                justify="end",
-                class_name="mt-8 pt-4 border-t border-slate-100 dark:border-slate-800",
+                class_name="w-full",
             ),
-            class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-md w-full border border-slate-100 dark:border-slate-800 max-h-[85vh] overflow-y-auto",
+            rx.box(
+                rx.text(
+                    "Next Due Date", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
+                ),
+                rx.input(
+                    type="date",
+                    value=SubscriptionState.sub_form_date,
+                    on_change=SubscriptionState.set_sub_form_date,
+                    class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none",
+                ),
+                class_name="w-full",
+            ),
+            # Category Selector (Fixed: Using rx.select.root for foreach support)
+            rx.box(
+                rx.text("Category", class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"),
+                rx.select.root(
+                    rx.select.trigger(
+                        placeholder="Select Category",
+                        class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
+                    ),
+                    rx.select.content(
+                        rx.select.group(
+                            rx.foreach(
+                                SubscriptionState.categories,
+                                lambda c: rx.select.item(c.name, value=c.id.to_string()),
+                            )
+                        ),
+                        class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                    ),
+                    value=SubscriptionState.sub_form_category_id,
+                    on_change=SubscriptionState.set_sub_form_category_id,
+                ),
+                class_name="w-full",
+            ),
+            # Source Account Selector (Fixed)
+            rx.box(
+                rx.text(
+                    "Paid From (Source)",
+                    class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                ),
+                rx.select.root(
+                    rx.select.trigger(
+                        placeholder="Select Source Account",
+                        class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
+                    ),
+                    rx.select.content(
+                        rx.select.group(
+                            rx.foreach(
+                                SubscriptionState.accounts, lambda a: rx.select.item(a.name, value=a.id.to_string())
+                            )
+                        ),
+                        class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                    ),
+                    value=SubscriptionState.sub_form_source_account_id,
+                    on_change=SubscriptionState.set_sub_form_source_account_id,
+                ),
+                class_name="w-full",
+            ),
+            # Budget Selector (Fixed)
+            rx.box(
+                rx.text(
+                    "Link to Budget (Optional)",
+                    class_name="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
+                ),
+                rx.select.root(
+                    rx.select.trigger(
+                        placeholder="Select Budget",
+                        class_name="w-full flex items-center justify-between px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none text-slate-700 dark:text-slate-300",
+                    ),
+                    rx.select.content(
+                        rx.select.group(
+                            rx.foreach(
+                                SubscriptionState.budgets, lambda b: rx.select.item(b.name, value=b.id.to_string())
+                            )
+                        ),
+                        class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
+                    ),
+                    value=SubscriptionState.sub_form_budget_id,
+                    on_change=SubscriptionState.set_sub_form_budget_id,
+                ),
+                class_name="w-full",
+            ),
+            spacing="4",
+            class_name="w-full",
         ),
-        open=SubscriptionState.is_dialog_open,
-        on_open_change=SubscriptionState.set_is_dialog_open,
+        save_handler=SubscriptionState.save,
+        close_handler=SubscriptionState.toggle_dialog,
+        is_open=SubscriptionState.is_dialog_open,
+        set_is_open=SubscriptionState.set_is_dialog_open,
+        is_editing=SubscriptionState.sub_form_id != 0,
     )
 
 
@@ -267,26 +250,14 @@ def subscriptions_content() -> rx.Component:
     return rx.box(
         # Header
         rx.flex(
-            rx.box(
-                rx.heading(
-                    "Subscriptions", class_name="text-3xl font-bold text-slate-900 dark:text-white tracking-tight"
-                ),
-                rx.text(
-                    "Manage recurring payments and bills.", class_name="text-sm text-slate-500 dark:text-slate-400 mt-1"
-                ),
-            ),
-            rx.button(
-                rx.icon("plus", size=18, class_name="mr-2"),
-                "Add Subscription",
-                on_click=SubscriptionState.open_add_dialog,
-                class_name="inline-flex items-center px-4 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all hover:shadow-md active:scale-95",
-            ),
+            page_header("Subscriptions", "Manage recurring payments and bills."),
+            primary_button("Add Subscription", on_click=SubscriptionState.open_add_dialog),
             class_name="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8",
         ),
         rx.box(
             stat_card(
                 "Monthly Costs",
-                f"{SubscriptionState.total_monthly_amount}",
+                f"{SettingsState.currency}{SubscriptionState.total_monthly_amount}",
                 "",  # TODO: Add how much is paid in current month
                 "wallet",
                 "blue",
@@ -306,25 +277,11 @@ def subscriptions_content() -> rx.Component:
             class_name="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6",
         ),
         # Empty State
-        rx.cond(
+        empty_component(
             SubscriptionState.subscriptions.length() == 0,
-            rx.center(
-                rx.vstack(
-                    rx.box(
-                        rx.icon("calendar-clock", size=48, stroke_width=1.5),
-                        class_name="p-4 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mb-4",
-                    ),
-                    rx.text(
-                        "No active subscriptions", class_name="text-lg font-semibold text-slate-900 dark:text-white"
-                    ),
-                    rx.text(
-                        "Add a recurring bill to track it here.",
-                        class_name="text-sm text-slate-500 dark:text-slate-400",
-                    ),
-                    class_name="text-center",
-                ),
-                class_name="py-16 border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/50",
-            ),
+            "No active subscriptions",
+            "calendar-clock",
+            "Add a recurring bill to track it here.",
         ),
         # Dialog
         subscription_dialog(),

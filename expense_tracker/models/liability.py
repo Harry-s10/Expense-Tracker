@@ -77,3 +77,27 @@ class Liability(rx.Model, table=True):
         if self.total_months == 0:
             return 0.0
         return self.total_amount_with_interest / self.total_months
+
+
+class LiabilityView(rx.Model):
+    """
+    A view model to ensure calculated properties are serialized for the frontend.
+    Reflex doesn't automatically serialize @property methods from SQLModel.
+    """
+
+    id: int
+    name: str
+    type: str
+    amount: float
+    interest: float
+    interest_period: str
+    start_date: datetime
+    end_date: datetime | None = None
+    direction: str
+    amount_paid: float
+
+    # Calculated fields
+    total_amount_with_interest: float = 0.0
+    monthly_payment: float = 0.0
+    remaining_amount: float = 0.0
+    total_months: int = 0

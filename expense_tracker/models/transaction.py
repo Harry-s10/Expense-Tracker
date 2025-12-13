@@ -24,3 +24,19 @@ class Transaction(rx.Model, table=True):
     destination_account_id: Annotated[int | None, Field(None, foreign_key="account.id")]
     category_id: Annotated[int | None, Field(None, foreign_key="category.id")]
     budget_id: Annotated[int | None, Field(None, foreign_key="budget.id")]
+
+
+class TransactionView(rx.Model):
+    """
+    A flattened view of a transaction including related names for the UI table.
+    """
+
+    id: int
+    name: str
+    amount: float
+    type: str
+    date: str
+    source_account_name: str = "-"
+    destination_account_name: str = "-"
+    category_name: str = "-"
+    budget_name: str = "-"
