@@ -2,7 +2,7 @@ import reflex as rx
 
 from expense_tracker.models import Goal
 from expense_tracker.state import GoalState, SettingsState
-from expense_tracker.ui.components import empty_component, page_header, primary_button
+from expense_tracker.ui.components import card_buttons, empty_component, page_header, primary_button
 from expense_tracker.ui.layout import base_layout
 
 
@@ -56,7 +56,11 @@ def goal_card(goal: Goal) -> rx.Component:
             rx.cond(
                 goal.is_completed,
                 rx.badge("Completed", color_scheme="green", variant="soft", radius="full"),
-                rx.badge("In Progress", color_scheme="blue", variant="soft", radius="full"),
+                rx.cond(
+                    goal.is_cancelled,
+                    rx.badge("Cancelled", color_scheme="red", variant="soft", radius="full"),
+                    rx.badge("In Progress", color_scheme="blue", variant="soft", radius="full"),
+                ),
             ),
             class_name="w-full mb-2",
         ),
@@ -126,24 +130,24 @@ def goal_card(goal: Goal) -> rx.Component:
             ),
         ),
         # Actions
-        rx.grid(
-            rx.button(
+        rx.cond(
+            goal.is_cancelled,
+            card_buttons(
+                "Turn on",
+                "power",
+                lambda: GoalState.activate(goal.id),
+                "Delete",
+                "trash-2",
+                lambda: GoalState.delete(goal.id),
+            ),
+            card_buttons(
                 "Contribute",
-                icon="plus",
-                variant="solid",
-                class_name="w-full bg-teal-600 hover:bg-teal-700 text-white",
-                disabled=goal.is_completed,
-                on_click=lambda: GoalState.open_contribute_dialog(goal),
-            ),
-            rx.button(
+                "plus",
+                lambda: GoalState.open_contribute_dialog(goal),
                 "Cancel",
-                icon="x",
-                variant="outline",
-                color_scheme="red",
-                on_click=lambda: GoalState.open_cancel_dialog(goal),
-                class_name="w-full border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20",
+                "x",
+                lambda: GoalState.open_cancel_dialog(goal),
             ),
-            class_name="grid grid-cols-2 gap-4",
         ),
         class_name="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-md transition-all",
     )
@@ -306,7 +310,7 @@ def contribute_dialog() -> rx.Component:
             rx.vstack(
                 rx.box(
                     rx.text(
-                        "Contribution Amount ($)",
+                        f"Contribution Amount ({SettingsState.currency})",
                         class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
                     ),
                     rx.input(
@@ -439,7 +443,7 @@ def goals_content() -> rx.Component:
         contribute_dialog(),
         cancel_dialog(),
         class_name="w-full max-w-screen-xl mx-auto pb-20",
-        on_mount=GoalState.fetch_data,
+        on_mount=GoalState.load,
     )
 
 

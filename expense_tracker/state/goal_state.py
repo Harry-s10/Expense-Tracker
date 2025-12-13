@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import reflex as rx
 
 from expense_tracker.core import AccountService, BudgetService, CategoryService, GoalService
@@ -37,7 +39,7 @@ class GoalState(rx.State):
     # Cancel Form
     cancel_dest_id: str = ""
 
-    def fetch_data(self):
+    def load(self):
         """Fetches all data required for the Goals page."""
         with rx.session() as session:
             # Re-fetch goals to ensure list is up-to-date
@@ -67,6 +69,9 @@ class GoalState(rx.State):
         try:
             target = float(self.form_target)
             timeline = int(self.form_timeline)
+            start_date: datetime = (
+                datetime.strptime(self.form_start_date, "%Y-%m-%d") if self.form_start_date else current_datetime()
+            )
         except ValueError:
             return rx.toast.error("Invalid numbers provided.")
 
@@ -83,13 +88,13 @@ class GoalState(rx.State):
                 auto_contribute=self.form_auto_contribute,
                 category_id=get_id(self.form_category_id),
                 budget_id=get_id(self.form_budget_id),
-                start_date=self.form_start_date,
+                start_date=start_date,
             )
             GoalService.create(session, new_goal)
 
         self.is_add_dialog_open = False
         # CRITICAL: Re-fetch data to show the new goal immediately
-        self.fetch_data()
+        self.load()
         return rx.toast.success("Goal created successfully!")
 
     # --- Contribute ---
@@ -121,8 +126,18 @@ class GoalState(rx.State):
             GoalService.contribute(session, self.selected_goal.id, amount, int(self.contrib_source_id))
 
         self.is_contribute_dialog_open = False
-        self.fetch_data()
+        self.load()
         return rx.toast.success(f"Contributed ${amount} to {self.selected_goal.name}!")
+
+    def activate(self, id: int):
+        with rx.session() as session:
+            GoalService.activate(session, id)
+        self.load()
+
+    def delete(self, id: int):
+        with rx.session() as session:
+            GoalService.delete(session, id)
+        self.load()
 
     # --- Cancel / Withdraw ---
     def open_cancel_dialog(self, goal: Goal):
@@ -135,7 +150,7 @@ class GoalState(rx.State):
     def submit_cancel(self):
         # Only require destination account if there is money to refund
         if not self.selected_goal:
-            return
+            return rx.toast.error("Goal is not selected")
 
         if self.selected_goal.saved_amount > 0 and not self.cancel_dest_id:
             return rx.toast.error("Please select an account to refund the money to.")
@@ -145,7 +160,7 @@ class GoalState(rx.State):
             GoalService.cancel(session, self.selected_goal.id, dest_id)
 
         self.is_cancel_dialog_open = False
-        self.fetch_data()
+        self.load()
         return rx.toast.info("Goal cancelled and funds refunded.")
 
     def set_form_name(self, value: str):

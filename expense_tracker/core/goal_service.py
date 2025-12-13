@@ -23,14 +23,14 @@ class GoalService:
         return session.exec(statement).all()
 
     @staticmethod
-    def contribute(session: Session, goal_id: int, amount: float, source_account_id: int):
+    def contribute(session: Session, id: int, amount: float, source_account_id: int):
         """
         Deduct money from an account and add it to the goal.
         This creates an EXPENSE transaction tagged with the goal name.
         """
-        goal = session.get(Goal, goal_id)
+        goal = GoalService.get(session, id)
         if not goal:
-            raise ValueError("Goal not found")
+            raise ValueError(f"Goal ID {id} not found.")
 
         # 1. Update Goal Progress
         goal.saved_amount += amount
@@ -53,12 +53,12 @@ class GoalService:
         session.refresh(goal)
 
     @staticmethod
-    def cancel(session: Session, goal_id: int, refund_account_id: int):
+    def cancel(session: Session, id: int, refund_account_id: int):
         """
         Cancel a goal and return the saved funds to an account.
         This creates an INCOME transaction.
         """
-        goal = session.get(Goal, goal_id)
+        goal = GoalService.get(session, id)
         if not goal:
             raise ValueError("Goal not found")
 
@@ -77,4 +77,27 @@ class GoalService:
 
         goal.is_cancelled = True
         session.add(goal)
+        session.commit()
+
+    @staticmethod
+    def get(session: Session, id: int):
+        return session.get(Goal, id)
+
+    @staticmethod
+    def activate(session: Session, id: int):
+        goal = GoalService.get(session, id)
+        if not goal:
+            raise ValueError(f"Goal ID {id} not found.")
+        goal.is_cancelled = False
+        session.add(goal)
+        session.commit()
+        session.refresh(goal)
+        return goal
+
+    @staticmethod
+    def delete(session: Session, id: int):
+        goal = GoalService.get(session, id)
+        if not goal:
+            raise ValueError(f"Goal ID {id} not found.")
+        session.delete(goal)
         session.commit()
