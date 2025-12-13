@@ -29,11 +29,6 @@ def goal_card(goal: Goal) -> rx.Component:
     # Calculate Percentage in UI
     pct = rx.cond(goal.target_amount > 0, (goal.saved_amount / goal.target_amount) * 100, 0.0)
 
-    # Calculate Monthly Contribution in UI
-    # (Target - Saved) / Months
-    remaining = goal.target_amount - goal.saved_amount
-    monthly_contrib = rx.cond(remaining > 0, remaining / goal.timeline_months, 0.0)
-
     return rx.box(
         rx.flex(
             # Header
@@ -44,10 +39,6 @@ def goal_card(goal: Goal) -> rx.Component:
                 ),
                 rx.box(
                     rx.text(goal.name, class_name="font-bold text-slate-900 dark:text-white text-lg"),
-                    rx.text(
-                        f"{goal.timeline_months} months timeline",
-                        class_name="text-xs text-slate-500 dark:text-slate-400",
-                    ),
                 ),
                 class_name="items-center mb-4",
             ),
@@ -109,26 +100,6 @@ def goal_card(goal: Goal) -> rx.Component:
             rx.text(pct.to_string() + "%", class_name="text-xs text-right text-slate-400 mt-1"),
             class_name="w-full mb-4",
         ),
-        # Recommendation
-        rx.cond(
-            ~goal.is_completed,
-            rx.box(
-                rx.text("Recommended Contribution:", class_name="text-xs text-slate-500 dark:text-slate-400"),
-                rx.flex(
-                    rx.text(
-                        f"{SettingsState.currency}{monthly_contrib:,.2f}",
-                        class_name="text-sm font-semibold text-slate-700 dark:text-slate-200",
-                    ),
-                    rx.spacer(),
-                    rx.cond(
-                        goal.auto_contribute,
-                        rx.badge("Auto-Pay On", color_scheme="purple", size="1", variant="outline"),
-                    ),
-                    class_name="items-center",
-                ),
-                class_name="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg mb-4 border border-slate-100 dark:border-slate-800",
-            ),
-        ),
         # Actions
         rx.cond(
             goal.is_cancelled,
@@ -177,26 +148,11 @@ def add_goal_dialog() -> rx.Component:
                         rx.input(
                             placeholder="5000.00",
                             type="number",
-                            value=GoalState.form_target,
-                            on_change=GoalState.set_form_target,
+                            value=GoalState.form_target_amount,
+                            on_change=GoalState.set_form_target_amount,
                             class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
                         ),
                     ),
-                    rx.box(
-                        rx.text(
-                            "Timeline (Months)",
-                            class_name="text-sm font-medium text-slate-700 dark:text-slate-300 mb-1",
-                        ),
-                        rx.input(
-                            placeholder="12",
-                            type="number",
-                            value=GoalState.form_timeline,
-                            on_change=GoalState.set_form_timeline,
-                            class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
-                        ),
-                    ),
-                    columns="2",
-                    spacing="4",
                     class_name="w-full",
                 ),
                 # New Dropdowns for Category and Budget
@@ -260,18 +216,6 @@ def add_goal_dialog() -> rx.Component:
                     ),
                     class_name="w-full",
                 ),
-                rx.flex(
-                    rx.checkbox(
-                        checked=GoalState.form_auto_contribute,
-                        on_change=GoalState.set_form_auto_contribute,
-                        color_scheme="teal",
-                    ),
-                    rx.text(
-                        "Enable Auto-Contribution (Simulated)",
-                        class_name="ml-2 text-sm text-slate-700 dark:text-slate-300",
-                    ),
-                    class_name="items-center",
-                ),
                 spacing="4",
                 class_name="w-full",
             ),
@@ -281,13 +225,13 @@ def add_goal_dialog() -> rx.Component:
                         "Cancel",
                         variant="soft",
                         color_scheme="gray",
-                        on_click=GoalState.close_add_dialog,
+                        on_click=GoalState.toggle_add_dialog,
                         class_name="px-4 py-2 rounded-lg",
                     )
                 ),
                 rx.button(
                     "Create Goal",
-                    on_click=GoalState.save_goal,
+                    on_click=GoalState.save,
                     class_name="ml-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm",
                 ),
                 justify="end",
@@ -316,8 +260,8 @@ def contribute_dialog() -> rx.Component:
                     rx.input(
                         placeholder="0.00",
                         type="number",
-                        value=GoalState.contrib_amount,
-                        on_change=GoalState.set_contrib_amount,
+                        value=GoalState.contribute_amount,
+                        on_change=GoalState.set_contribute_amount,
                         class_name="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg",
                     ),
                     class_name="w-full",
@@ -337,8 +281,8 @@ def contribute_dialog() -> rx.Component:
                             ),
                             class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
                         ),
-                        value=GoalState.contrib_source_id,
-                        on_change=GoalState.set_contrib_source_id,
+                        value=GoalState.contribute_source_account_id,
+                        on_change=GoalState.set_contribute_source_account_id,
                     ),
                     class_name="w-full",
                 ),
@@ -351,13 +295,13 @@ def contribute_dialog() -> rx.Component:
                         "Cancel",
                         variant="soft",
                         color_scheme="gray",
-                        on_click=GoalState.close_contribute_dialog,
+                        on_click=GoalState.toggle_contribute_dialog,
                         class_name="px-4 py-2 rounded-lg",
                     )
                 ),
                 rx.button(
                     "Confirm Contribution",
-                    on_click=GoalState.submit_contribution,
+                    on_click=GoalState.contribute,
                     class_name="ml-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow-sm",
                 ),
                 justify="end",
@@ -373,7 +317,7 @@ def contribute_dialog() -> rx.Component:
 def cancel_dialog() -> rx.Component:
     return rx.dialog.root(
         rx.dialog.content(
-            rx.dialog.title("Cancel Goal & Refund", class_name="text-xl font-bold text-red-600 dark:text-red-500 mb-2"),
+            rx.dialog.title("Cancel Goal & Refund", class_name="text-xl font-bold text-red-500 dark:text-red-400 mb-2"),
             rx.text(
                 f"This will stop tracking '{rx.cond(GoalState.selected_goal, GoalState.selected_goal.name, '')}'. Any saved amount will be refunded.",
                 class_name="mb-6 text-sm text-slate-500 dark:text-slate-400",
@@ -395,8 +339,8 @@ def cancel_dialog() -> rx.Component:
                             ),
                             class_name="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-50",
                         ),
-                        value=GoalState.cancel_dest_id,
-                        on_change=GoalState.set_cancel_dest_id,
+                        value=GoalState.refund_destination_account_id,
+                        on_change=GoalState.set_refund_destination_account_id,
                     ),
                     class_name="w-full",
                 ),
@@ -406,25 +350,21 @@ def cancel_dialog() -> rx.Component:
                 rx.dialog.close(
                     rx.button(
                         "Keep Goal",
-                        variant="soft",
-                        color_scheme="gray",
-                        on_click=GoalState.close_cancel_dialog,
-                        class_name="px-4 py-2 rounded-lg",
+                        on_click=GoalState.toggle_cancel_dialog,
+                        class_name="flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors w-full dark:bg-teal-900/20 dark:text-teal-300 dark:hover:bg-teal-900/50",
                     )
                 ),
                 rx.button(
                     "Confirm Cancel",
-                    on_click=GoalState.submit_cancel,
-                    color_scheme="red",
-                    class_name="ml-2 px-4 py-2 rounded-lg shadow-sm border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-900/20",
+                    on_click=GoalState.cancel,
+                    class_name="flex items-center justify-center rounded-lg transition-colors w-full px-3 py-2 text-sm font-medium text-red-700 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:border-slate-700 dark:text-red-400 dark:hover:bg-red-900/50",
                 ),
-                justify="end",
-                class_name="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800",
+                class_name="grid grid-cols-2 gap-6 mt-3",
             ),
             class_name="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-2xl max-w-sm w-full border border-slate-100 dark:border-slate-800",
         ),
         open=GoalState.is_cancel_dialog_open,
-        on_open_change=GoalState.set_is_cancel_dialog_open,
+        on_open_change=GoalState.toggle_cancel_dialog,
     )
 
 
@@ -443,7 +383,7 @@ def goals_content() -> rx.Component:
         contribute_dialog(),
         cancel_dialog(),
         class_name="w-full max-w-screen-xl mx-auto pb-20",
-        on_mount=GoalState.load,
+        on_mount=GoalState.fetch,
     )
 
 

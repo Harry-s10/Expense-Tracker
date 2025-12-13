@@ -3,7 +3,6 @@ from sqlmodel.orm.session import Session
 
 from expense_tracker.core.transaction_service import TransactionService
 from expense_tracker.models import Goal, Transaction, TransactionType
-from expense_tracker.util.date_time import current_datetime
 
 
 class GoalService:
@@ -42,7 +41,6 @@ class GoalService:
             name=f"Contribution to: {goal.name}",
             amount=amount,
             type=TransactionType.EXPENSE,
-            date=current_datetime(),
             source_account_id=source_account_id,
             category_id=None,  # Optionally link to a 'Savings' category if it exists
         )
@@ -51,6 +49,7 @@ class GoalService:
         session.add(goal)
         session.commit()
         session.refresh(goal)
+        return goal
 
     @staticmethod
     def cancel(session: Session, id: int, refund_account_id: int):
@@ -70,14 +69,16 @@ class GoalService:
                 name=f"Refund from Goal: {goal.name}",
                 amount=refund_amount,
                 type=TransactionType.INCOME,
-                date=current_datetime(),
                 destination_account_id=refund_account_id,
             )
             TransactionService.create(session, txn)
 
         goal.is_cancelled = True
+        goal.saved_amount = 0.0
         session.add(goal)
         session.commit()
+        session.refresh(goal)
+        return goal
 
     @staticmethod
     def get(session: Session, id: int):
